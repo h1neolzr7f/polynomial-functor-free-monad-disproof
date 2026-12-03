@@ -1,0 +1,162 @@
+{
+  "paper_review_checks": [
+    {
+      "check": "Claim-Evidence: Proof SHA-256 digest (6c197657ea1074500ba713bbc725451d64b54c9a0052ab08103b1f6853561f88)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Statement SHA-256 digest (2e129691786e0caaba50026b2489248ee8f7ba632810ec733687e9ede5a92b23)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean proof lines (157)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean proof bytes (4{,}767)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean statement lines (63)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean statement bytes (2{,}656)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Proof theorem/lemma count (6)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Proof definition/abbrev count (4)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Monad pure_bind checks (262)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Monad bind_pure checks (30)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Monad bind_assoc checks (1{,}480)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Monad bind_map checks (284)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Quine naturality checks (284)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Quine section checks (30)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Cartesian eta pullback checks (60)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Depth-<=5 trees count (63)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Bool-OR depth-<=5 natural sections (342)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Bool-OR depth-<=5 nontrivial quines (341)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Z/2Z depth-<=5 natural sections (992)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Finite signatures tested (35)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Order-3 monoids up to iso (7)",
+      "pass": true
+    },
+    {
+      "check": "Lean declaration traceability (10 declarations)",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "check": "Attribution & scope honesty: credits David Spivak, Brandon Shapiro, Kevin Carlson, and monad-map scope",
+      "pass": true
+    },
+    {
+      "check": "Locked 9-author ORCID roster present in main.tex (including zorda & Jasm1ne)",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "check": "Typography: zero spaces inside \\code{}/\\tcode{} (\\nolinkurl safety)",
+      "pass": true,
+      "hits": []
+    },
+    {
+      "check": "LaTeX zero severe Overfull hbox (>10pt)",
+      "pass": true,
+      "hits": []
+    },
+    {
+      "check": "LaTeX zero Undefined refs/citations",
+      "pass": true,
+      "hits": []
+    }
+  ],
+  "zenodo_readiness_audit": {
+    "score": 100.0,
+    "badge": "READY",
+    "dimensions": {
+      "metadata_40pct": {
+        "score": 100.0,
+        "checks": {
+          ".zenodo.json exists": true,
+          ".zenodo.json valid schema": true,
+          "CITATION.cff exists": true,
+          "LICENSE exists": true,
+          "README.md exists": true
+        }
+      },
+      "structure_25pct": {
+        "score": 100.0,
+        "checks": {
+          "README entry point clear": true,
+          "Ordered scripts/ present": true,
+          "Separated lean/ & paper/ & reports/": true,
+          "No junk files": true,
+          ".gitignore present": true
+        }
+      },
+      "reproducibility_20pct": {
+        "score": 100.0,
+        "checks": {
+          "lean-toolchain pinned": true,
+          "lakefile.toml present": true,
+          "No hardcoded absolute paths": true,
+          "Makefile / workflow present": true
+        },
+        "abs_path_files": []
+      },
+      "content_15pct": {
+        "score": 100.0,
+        "checks": {
+          "Repo size < 100MB": true,
+          "Zero secrets/tokens detected": true
+        },
+        "secret_hits": [],
+        "total_bytes": 5551101
+      }
+    }
+  }
+}

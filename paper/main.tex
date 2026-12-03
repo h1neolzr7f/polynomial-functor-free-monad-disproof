@@ -1,0 +1,705 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=0.62in,bottom=0.62in,left=0.78in,right=0.78in]{geometry}
+\linespread{0.94}
+\emergencystretch=1.5em
+\usepackage{fontspec}
+\newfontfamily\cjkfont{Noto Serif CJK SC}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\setlist{itemsep=1.5pt,topsep=3pt,parsep=0pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!70!black]{hyperref}
+\urlstyle{tt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Set}{\mathbf{Set}}
+\newcommand{\Poly}{\mathbf{Poly}}
+\newcommand{\Nat}{\mathrm{Nat}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Bool}{\mathrm{Bool}}
+\newcommand{\Unit}{\mathrm{Unit}}
+\newcommand{\Empty}{\mathrm{Empty}}
+\newcommand{\mfree}{\mathfrak{m}}
+\newcommand{\code}[1]{{\normalfont\texttt{\small\nolinkurl{#1}}}}
+\newcommand{\tcode}[1]{{\normalfont\texttt{\scriptsize\nolinkurl{#1}}}}
+\newcommand{\orcidicon}[1]{\href{https://orcid.org/#1}{\,\tikz[baseline=-0.55ex]\node[circle,fill={rgb,255:red,166;green,206;blue,57},inner sep=0.7pt,text=white,font=\sffamily\bfseries\tiny]{iD};}}
+
+\title{\textbf{Formally Verified Non-Free Polynomial Monad\\ with a Nontrivial Quine Transformation}}
+
+\author{
+  \textbf{litangking}\orcidicon{0009-0004-8721-354X}\thanks{Corresponding author: \href{mailto:dinglitangking@gmail.com}{\code{dinglitangking@gmail.com}} (GitHub: \href{https://github.com/h1neolzr7f}{\code{h1neolzr7f}}).},
+  \textbf{yv bian}\orcidicon{0009-0002-6149-1264},
+  \textbf{hanhai bei}\orcidicon{0009-0002-3372-995X},
+  \textbf{freeman}\orcidicon{0009-0004-0913-7297},
+  \textbf{12gg}\orcidicon{0009-0001-2046-7703},\\[3pt]
+  \textbf{YAN SANG}\orcidicon{0009-0001-8935-8572},
+  \textbf{JKLORI}\orcidicon{0009-0003-8860-3972},
+  \textbf{zorda}\orcidicon{0009-0003-7762-847X},
+  and \textbf{Jasm1ne}\orcidicon{0009-0002-4589-3749}
+  \\[6pt]
+  \small Litang Academic Club ({\cjkfont 理塘学术俱乐部})\\[2pt]
+  \small \href{https://github.com/h1neolzr7f/polynomial-functor-free-monad-disproof}{\code{github.com/h1neolzr7f/polynomial-functor-free-monad-disproof}}
+}
+
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Every polynomial endofunctor $P(X) = \sum_{s \in S} X^{\mathrm{Pos}(s)}$ on $\Set$ generates a free monad $\mfree_P$ whose elements are well-founded $P$-syntax trees (\code{Term}). A polynomial monad $M = (P, \mathrm{pure}, \mathrm{bind})$ therefore comes equipped with a canonical evaluation morphism $\alpha_M : \mfree_P \Rightarrow P$ (\code{Term.interpret}) splitting the depth-$1$ corolla embedding $\eta_P : P \Rightarrow \mfree_P$ (\code{Term.lift}). In February~2023, David Spivak posed MathOverflow Question~441514 asking whether any polynomial monad $M$ admitting a \emph{nontrivial quine transformation}---a natural section $\beta : P \Rightarrow \mfree_P$ with $\alpha_M \circ \beta = \mathrm{id}_P$ and $\beta \neq \eta_P$---must be isomorphic to a free polynomial monad $\mfree_Q$. Addressing the Lean~4 formalization \code{OMA.S_mo_441514.main} in \code{lefttosolve2/open-math-agents}, we present a self-contained, kernel-verified Lean~4 disproof (\code{OMA.disproof}) answering the conjecture in the negative. Our explicit counterexample is the \emph{Cartesian} linear polynomial writer monad $M$ on $P(X) \cong \Bool \times X$ (\texttt{Shape := Bool}, \texttt{Pos \_ := Unit}) induced by the two-element idempotent monoid $(\Bool, \lor, \mathrm{false})$. Mapping $\langle \mathrm{false}, x\rangle$ to the depth-$0$ tree \texttt{Term.leaf x} and $\langle \mathrm{true}, x\rangle$ to the depth-$1$ corolla \texttt{Term.node true (\_ $\mapsto$ Term.leaf x)} yields a Cartesian nontrivial quine $\beta$. Non-freeness is established via an elementary functorial cardinality gap: since $P(\Empty) = \emptyset$, any signature $Q$ with $P \simeq \mfree_Q$ must lack nullary shapes, forcing either $|\mfree_Q(\Unit)| = 1$ (if $Q.\code{Shape} = \emptyset$) or $\mfree_Q(\Unit)$ infinite via the injective unary tower \texttt{tower Q s : $\N \to$ Term Q Unit}, whose first three levels contradict $|P(\Unit)| = 2$ by pigeonhole. Our $157$-line ($4{,}767$-byte) Lean~\code{v4.33.1} + Mathlib formalization ($6$ theorems/lemmas, $4$ definitions/abbreviations; zero \code{sorry}, \code{axiom}, or \code{native_decide}) is corroborated by an independent pure-Python verifier checking $2{,}056$ monad-law instances, $180$ Cartesian pullback squares, $314$ quine checks, all $35$ finite signatures up to $|\code{Shape}| \le 3$ and arity $\le 3$, and the full landscape of finite writer monads of orders $1$, $2$, and $3$. Finally, we formalize the exact tree-depth obstruction showing why requiring $\beta$ to be a \emph{monad morphism}---as raised by Brandon Shapiro and Kevin Carlson in the MathOverflow discussion---eliminates all nontrivial finite writer monads.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Polynomial functors; Polynomial monads; Free monads; Quine transformation; Cartesian monads; W-types; Category theory; Lean~4; Formal verification.\\
+\noindent\textbf{MSC 2020:} 18C15 (Primary); 18C20, 03B35, 68V15 (Secondary).
+
+\section{Introduction}
+\label{sec:intro}
+
+Polynomial endofunctors on $\Set$---equivalently, \emph{containers} in dependent type theory~\cite{abbott2005containers}---form a remarkably expressive bridge between category theory, combinatorics of trees, and interaction protocols~\cite{gambino2013polynomial,kock2011polynomial,niu2023polynomial}. Concretely, a polynomial signature $P = (S, \mathrm{Pos})$ consists of a type of \emph{shapes} (or operations) $S$ together with an arity family $\mathrm{Pos} : S \to \Set$, presenting the endofunctor
+\[
+  P(X) \;=\; \sum_{s \in S} X^{\mathrm{Pos}(s)}
+\]
+as a coproduct of representable functors. Every polynomial endofunctor $P$ is accessible and generates a free monad $\mfree_P$ on $\Set$~\cite{kelly1980unified,gambino2013polynomial}, concretely realized as the inductive W-type of well-founded $P$-syntax trees (\code{Term}) whose leaves carry elements of $X$ and whose internal nodes are labeled by shapes $s \in S$ with $\mathrm{Pos}(s)$-indexed subtrees~\cite{kock2011polynomial}. Moreover, the assignment $P \mapsto \mfree_P$ itself carries the structure of a monad $\mfree : \Poly \to \Poly$---the \emph{free-monad monad}---whose algebras are precisely polynomial monads on $\Set$~\cite{niu2023polynomial}.
+
+Given any polynomial monad $M = (P, \mathrm{pure}, \mathrm{bind})$, its $\mfree$-algebra structure is the canonical evaluation map $\alpha_M : \mfree_P \Rightarrow P$ (\code{Term.interpret}) that interprets leaves via $\mathrm{pure}$ and recursively collapses syntax trees using $\mathrm{bind}$. By the unit law of an $\mfree$-algebra, the depth-$1$ corolla embedding $\eta_P : P \Rightarrow \mfree_P$ (\code{Term.lift}) is always a natural section of $\alpha_M$, i.e.\ $\alpha_M \circ \eta_P = \mathrm{id}_P$. Conversely, if $M \cong \mfree_Q$ is itself a \emph{free} monad on some polynomial $Q$, then $\mfree_Q$ automatically possesses a \emph{second}, genuinely distinct natural section $\mfree_{\eta_Q} : \mfree_Q \Rightarrow \mfree_{\mfree_Q}$ lifting every $Q$-node of a syntax tree into a depth-$1$ $\mfree_Q$-node rather than wrapping the entire tree in a single outer $\mfree_Q$-node.
+
+Motivated by this phenomenon, David Spivak posed MathOverflow Question~441514~\cite{mo441514} on February~24, 2023, coining the term \emph{quine transformation} for any natural section $\beta : P \Rightarrow \mfree_P$ of $\alpha_M$ (calling $\beta$ \emph{nontrivial} if $\beta \neq \eta_P$) and asking:
+\begin{quote}\itshape
+  If a polynomial monad $t$ on $\Set$ has a non-trivial quine transformation, does that imply that $t$ is free, $t =^? \mfree_p$ on some polynomial $p$? Or, instead, does there exist a non-free monad that has a non-trivial quine?
+\end{quote}
+Spivak further noted that although some authors restrict polynomial monads to \emph{Cartesian} ones (those whose unit $\eta$ and multiplication $\mu$ are Cartesian natural transformations~\cite{gambino2013polynomial}), either a Cartesian or a non-Cartesian non-free counterexample would settle the question.
+
+As of December~2026, MathOverflow Question~441514 remains without a posted answer (though two insightful comments---one by Spivak relaying a personal communication from Brandon Shapiro, and one by Kevin Carlson---already diagnosed why mere naturality is too weak and suggested strengthening $\beta$ to a \emph{monad morphism}). The exact statement posed in Spivak's question was formalized in Lean~4~\cite{moura2021lean4,mathlib2020lean} as \code{OMA.S_mo_441514.main} in \code{lefttosolve2/open-math-agents}. In this paper, we present a compact, completely self-contained, kernel-verified Lean~4 disproof (\code{OMA.disproof}), accompanied by an independent pure-Python verification suite and a complete categorical analysis of both the natural-section space and the monad-map obstruction.
+
+\begin{theorem}[Main Disproof, \code{OMA.disproof} / \code{OMA.Mo441514Disproof.disproof_proof}]
+\label{thm:main}
+The universal implication
+\[
+  \forall (P : \code{Signature})\; (M : \texttt{PolyMonad P}), \quad \code{HasQuine}\;M \;\longrightarrow\; \code{IsFree}\;M
+\]
+is false. Explicitly, let $P$ be the linear polynomial signature with $\code{Shape} := \Bool$ and $\code{Pos}\;\_ := \Unit$ (so $P.\code{Obj}\;X \cong \Bool \times X$), and let $M$ be the writer polynomial monad associated to the two-element idempotent monoid $(\Bool, \lor, \mathrm{false})$:
+\[
+  M.\code{pure}\;x \;=\; \langle \mathrm{false}, \lambda\_.\,x \rangle, \qquad
+  M.\code{bind}\;\langle b, \mathrm{args}\rangle\;f \;=\; \langle b \lor (f(\mathrm{args}\;())).1,\; (f(\mathrm{args}\;())).2 \rangle.
+\]
+Then:
+\begin{enumerate}
+  \item $M$ is a valid (and in fact Cartesian) polynomial monad on $P$;
+  \item $M$ admits an explicit (and in fact Cartesian) nontrivial quine transformation $\beta : \forall X,\; P.\code{Obj}\;X \to \texttt{Term P X}$ defined by
+    \begin{align*}
+      \beta_X\langle \mathrm{false}, \mathrm{args}\rangle &\;=\; \code{Term.leaf}\;(\mathrm{args}\;()), \\
+      \beta_X\langle \mathrm{true}, \mathrm{args}\rangle &\;=\; \code{Term.node}\;\mathrm{true}\;(\lambda\_.\,\code{Term.leaf}\;(\mathrm{args}\;())),
+    \end{align*}
+    satisfying $\code{HasQuine}\;M$ (\code{hasQuine_M});
+  \item $M$ is not isomorphic to any free polynomial monad $\texttt{Term Q}$ (\code{not_isFree_M}); indeed, $P.\code{Obj}$ is not even pointwise equinumerous at $\Empty$ and $\Unit$ to $\texttt{Term Q}$ for any signature $Q$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope, Historical Attribution, and the Strengthened Question]
+\label{rem:scope}
+Three aspects of scope and attribution merit explicit clarification:
+\begin{enumerate}
+  \item \textbf{Attribution:} MathOverflow Question~441514 was posed by David Spivak~\cite{mo441514} on February~24, 2023. The same day, Spivak appended a comment crediting Brandon Shapiro (personal communication) for observing that because a polynomial functor $t = \sum_{s \in S} y^{\mathrm{Pos}(s)}$ is a coproduct of representables, a natural transformation $\beta : t \Rightarrow \mfree_t$ can be chosen independently on each summand without inter-shape coherence; Shapiro suggested that requiring $\beta$ to be a \emph{monad morphism} would yield a sharper question. Three days later (February~27, 2023), Kevin Carlson commented that the monad-map axioms rule out such quines for the free monoid monad and for writer monads induced by non-free monoids.
+  \item \textbf{Exact formal scope:} The Lean~4 statement \code{OMA.S_mo_441514.main} formalizes Spivak's original posted question verbatim (\code{HasQuine} requires naturality, sectionhood, and nontriviality, not monad-morphism preservation). Our Lean~4 artifact \code{OMA.disproof} refutes this exact formal statement with a minimal Cartesian counterexample.
+  \item \textbf{Bridge to Shapiro's strengthened question:} In Section~\ref{sec:monad-map}, we complement the Lean disproof by proving Proposition~\ref{prop:monad-map-obstruction}: our $\beta$ preserves \code{pure} yet fails to preserve \code{bind} by an exact tree-depth mismatch ($1 \neq 2$), and \emph{no} nontrivial finite writer monad admits a monad-map quine because word-length additivity forbids non-identity elements of finite order. Thus the natural-transformation vs.\ monad-map distinction is completely sharp even on the smallest two-element writer monad.
+\end{enumerate}
+\end{remark}
+
+\section{Formal Problem Statement and Categorical Preliminaries}
+\label{sec:statement}
+
+\subsection{The Lean~4 Statement \texorpdfstring{\code{OMA.S_mo_441514.main}}{OMA.S\_mo\_441514.main}}
+
+The upstream specification file \code{OMAStatements/S_mo_441514.lean} ($63$ lines, $2{,}656$ bytes; SHA-256 \tcode{2e129691786e0caaba50026b2489248ee8f7ba632810ec733687e9ede5a92b23}) encodes polynomial endofunctors, free polynomial monads, polynomial monads, freeness, and quine transformations directly in Lean~4's dependent type theory (\texttt{Type = Type 0}) without auxiliary category-theoretic library machinery. Its $10$ core definitions and $1$ theorem are organized as follows:
+
+\begin{itemize}
+  \item \textbf{Polynomial Signatures and Functors (\code{Signature}, \code{Signature.Obj}, \code{Signature.map}):} A \code{Signature} is a pair consisting of a type \texttt{Shape : Type} and a dependent family \texttt{Pos : Shape $\to$ Type}. Its action on objects and morphisms is
+  \[
+    P.\code{Obj}\;X \;:=\; \Sigma\,(s : P.\code{Shape}),\; (P.\code{Pos}\;s \to X), \qquad
+    P.\code{map}\;f\;\langle s, \mathrm{inputs}\rangle \;:=\; \langle s, f \circ \mathrm{inputs}\rangle.
+  \]
+  In container notation~\cite{abbott2005containers}, $P = (S, \mathrm{Pos})$ is a container $(S \triangleleft \mathrm{Pos})$, and in polynomial notation~\cite{gambino2013polynomial,niu2023polynomial}, $P(y) = \sum_{s \in S} y^{\mathrm{Pos}(s)}$.
+
+  \item \textbf{Free Monad on a Polynomial Signature (\code{Term}, \code{Term.subst}, \code{Term.lift}):} For any signature $P$ and type $X$, \texttt{Term P X} is the inductive W-type with two constructors:
+  \begin{align*}
+    \code{Term.leaf} &: X \to \texttt{Term P X}, \\
+    \code{Term.node} &: (s : P.\code{Shape}) \to (P.\code{Pos}\;s \to \texttt{Term P X}) \to \texttt{Term P X}.
+  \end{align*}
+  Kleisli substitution $\code{Term.subst}\;f : \texttt{Term P X} \to \texttt{Term P Y}$ replaces each $\code{leaf}\;x$ by $f(x)$ and recurses structurally under each $\code{node}\;s$. The canonical depth-$1$ corolla embedding $\eta_P : P \Rightarrow \mfree_P$ is
+  \[
+    \code{Term.lift}\;\langle s, \mathrm{args}\rangle \;:=\; \code{Term.node}\;s\;(\lambda i.\,\code{Term.leaf}\;(\mathrm{args}\;i)).
+  \]
+
+  \item \textbf{Polynomial Monads (\code{PolyMonad}) and Evaluation (\code{Term.interpret}):} A \texttt{PolyMonad P} specifies a Kleisli triple $(\code{pure}, \code{bind})$ on the functor $P.\code{Obj}$ satisfying the four laws:
+  \begin{align}
+    \code{pure_bind}:\quad & \code{bind}\;(\code{pure}\;x)\;f \;=\; f\;x, \label{eq:pure-bind}\\
+    \code{bind_pure}:\quad & \code{bind}\;a\;\code{pure} \;=\; a, \label{eq:bind-pure}\\
+    \code{bind_assoc}:\quad & \code{bind}\;(\code{bind}\;a\;f)\;g \;=\; \code{bind}\;a\;(\lambda x.\,\code{bind}\;(f\;x)\;g), \label{eq:bind-assoc}\\
+    \code{bind_map}:\quad & \code{bind}\;a\;(\code{pure} \circ f) \;=\; P.\code{map}\;f\;a. \label{eq:bind-map}
+  \end{align}
+  Note that \eqref{eq:bind-map} explicitly locks the monad's induced functorial action to $P.\code{map}$, ensuring that the monad's underlying endofunctor is genuinely the polynomial functor $P.\code{Obj}$. Given $M : \texttt{PolyMonad P}$, the canonical $\mfree$-algebra evaluation $\alpha_M = \code{Term.interpret}\;M : \texttt{Term P X} \to P.\code{Obj}\;X$ is defined by structural recursion:
+  \begin{align*}
+    \code{Term.interpret}\;M\;(\code{leaf}\;x) &\;:=\; M.\code{pure}\;x, \\
+    \code{Term.interpret}\;M\;(\code{node}\;s\;\mathrm{args}) &\;:=\; M.\code{bind}\;\langle s, \mathrm{id}\rangle\;(\lambda i.\,\code{Term.interpret}\;M\;(\mathrm{args}\;i)).
+  \end{align*}
+
+  \item \textbf{Freeness (\code{IsFree}) and Quines (\code{HasQuine}):} A polynomial monad $M : \texttt{PolyMonad P}$ is \emph{free} (\code{IsFree}) if there exists a signature $Q$ and a family of equivalences $e : (X : \texttt{Type}) \to P.\code{Obj}\;X \simeq \texttt{Term Q X}$ preserving \code{pure} and \code{bind}:
+  \begin{align*}
+    e_X(M.\code{pure}\;x) &= \code{leaf}\;x, \\
+    e_Y(M.\code{bind}\;a\;f) &= \code{Term.subst}\;(\lambda x.\,e_Y(f\;x))\;(e_X\;a).
+  \end{align*}
+  It \emph{has a nontrivial quine} (\code{HasQuine}) if there exists a family $\beta : (X : \texttt{Type}) \to P.\code{Obj}\;X \to \texttt{Term P X}$ such that:
+  \begin{enumerate}
+    \item[(Q1)] \emph{Naturality:} $\beta_Y(P.\code{map}\;f\;v) = \code{Term.subst}\;(\code{Term.leaf} \circ f)\;(\beta_X\;v)$ for all $f : X \to Y$ and $v : P.\code{Obj}\;X$;
+    \item[(Q2)] \emph{Section of evaluation:} $(\beta_X\;v).\code{interpret}\;M = v$ for all $X$ and $v : P.\code{Obj}\;X$;
+    \item[(Q3)] \emph{Nontriviality:} $\exists X,\; \exists v : P.\code{Obj}\;X,\; \beta_X\;v \neq \code{Term.lift}\;v$.
+  \end{enumerate}
+\end{itemize}
+
+\subsection{Categorical Sanity Check: Evaluation Splits \texorpdfstring{\code{Term.lift}}{Term.lift}}
+
+Before refuting \code{main}, it is instructive to verify that the Lean definition of \code{Term.interpret} faithfully reproduces the trivial section law $\alpha_M \circ \eta_P = \mathrm{id}_P$ from Spivak's question~\cite{mo441514}. Indeed, for any $M : \texttt{PolyMonad P}$ and $v = \langle s, \mathrm{args}\rangle \in P.\code{Obj}\;X$,
+\begin{align*}
+  \code{Term.interpret}\;M\;(\code{Term.lift}\;\langle s, \mathrm{args}\rangle)
+  &= M.\code{bind}\;\langle s, \mathrm{id}\rangle\;(\lambda i.\,M.\code{pure}\;(\mathrm{args}\;i)) \\
+  &= M.\code{bind}\;\langle s, \mathrm{id}\rangle\;(M.\code{pure} \circ \mathrm{args}) \\
+  &\stackrel{\eqref{eq:bind-map}}{=} P.\code{map}\;\mathrm{args}\;\langle s, \mathrm{id}\rangle
+  \;=\; \langle s, \mathrm{args} \circ \mathrm{id}\rangle \;=\; \langle s, \mathrm{args}\rangle.
+\end{align*}
+Thus \code{Term.lift} is always a natural section of \code{Term.interpret}, justifying why condition~(Q3) defines nontriviality specifically as $\beta \neq \code{Term.lift}$.
+
+\section{The Boolean-OR Writer Monad and Its Nontrivial Quine}
+\label{sec:counterexample}
+
+\subsection{Construction of \texorpdfstring{$P$}{P} and \texorpdfstring{$M$}{M}}
+
+For any monoid $(S, \cdot, e)$, the \emph{writer monad} on $\Set$ has underlying endofunctor $T_S(X) = S \times X$, unit $\eta_X(x) = (e, x)$, and multiplication $\mu_X(s_1, (s_2, x)) = (s_1 \cdot s_2, x)$~\cite{maclane1998categories}. Since $S \times X \cong \sum_{s \in S} X^{\Unit}$, every writer monad is a \emph{linear} polynomial monad (every shape has arity $1$). In \code{lean/mo-441514.lean}, we choose the simplest nontrivial idempotent monoid $(S, \cdot, e) = (\Bool, \lor, \mathrm{false})$:
+\[
+  \code{P} : \code{Signature} \;:=\; \langle \code{Shape} := \Bool,\; \code{Pos}\;\_ := \Unit \rangle.
+\]
+Elements of $P.\code{Obj}\;X = \Sigma\,(b : \Bool),\; (\Unit \to X)$ are dependent pairs $\langle b, \mathrm{args}\rangle$. Because $\Unit$ is a singleton type, two elements $a, b : P.\code{Obj}\;X$ are equal as soon as their Boolean tags and their unique $\Unit$-indexed payload values agree:
+
+\begin{lemma}[Extensionality for $P.\code{Obj}$, \code{obj_ext}]
+\label{lem:obj-ext}
+For any $X : \texttt{Type}$ and $a, b : P.\code{Obj}\;X$, if $a.1 = b.1$ and $a.2\;() = b.2\;()$, then $a = b$.
+\end{lemma}
+
+\begin{proof}
+Destructuring $a = \langle b_a, f_a\rangle$ and $b = \langle b_b, f_b\rangle$, substituting $b_a = b_b$, and applying function extensionality on $\Unit$ (whose sole constructor is $()$) reduces equality to $f_a\;() = f_b\;()$.
+\end{proof}
+
+We then define the writer polynomial monad $M : \texttt{PolyMonad P}$ (\code{M}) by
+\[
+  M.\code{pure}\;x \;:=\; \langle \mathrm{false}, \lambda\_.\,x\rangle, \qquad
+  M.\code{bind}\;a\;f \;:=\; \langle a.1 \lor (f(a.2\;())).1,\; (f(a.2\;())).2 \rangle.
+\]
+
+\begin{proposition}[Monad Laws and Cartesianity of $M$, \code{M}]
+\label{prop:monad-cartesian}
+The operations $(M.\code{pure}, M.\code{bind})$ satisfy all four axioms \eqref{eq:pure-bind}--\eqref{eq:bind-map} of \texttt{PolyMonad P}. Furthermore, $M$ is a \emph{Cartesian} polynomial monad: both its unit $\eta : \Id \Rightarrow P$ and its multiplication $\mu : P \circ P \Rightarrow P$ are Cartesian natural transformations.
+\end{proposition}
+
+\begin{proof}
+Each of the four Kleisli laws is proved by Lemma~\ref{lem:obj-ext}:
+\begin{itemize}
+  \item \code{pure_bind}: $(\mathrm{false} \lor (f\,x).1) = (f\,x).1$ by \code{Bool.false_or}, and the second component holds by \code{rfl}.
+  \item \code{bind_pure}: $(a.1 \lor \mathrm{false}) = a.1$ by \code{Bool.or_false}, and the second component evaluates to $a.2\;()$ by \code{rfl}.
+  \item \code{bind_assoc}: $((a.1 \lor b_1) \lor b_2) = (a.1 \lor (b_1 \lor b_2))$ by \code{Bool.or_assoc}, with identical payload.
+  \item \code{bind_map}: case-splitting on $a = \langle b, \mathrm{args}\rangle$ and $b \in \{\mathrm{false}, \mathrm{true}\}$ reduces both $(b \lor \mathrm{false}) = b$ and the payload $f(\mathrm{args}\;())$ to \code{rfl}.
+\end{itemize}
+To see that $M$ is Cartesian~\cite{gambino2013polynomial}, recall that a natural transformation $\tau : F \Rightarrow G$ between polynomial functors is Cartesian if and only if for every shape $s$ of $F$, the induced map on positions $\mathrm{Pos}_G(\tau_1(s)) \to \mathrm{Pos}_F(s)$ is a bijection. Since $\Id$, $P$, and $P \circ P$ are all linear polynomials whose every position set is a singleton ($\Unit$ or $\Unit \times \Unit \cong \Unit$), every induced position map of $\eta$ and $\mu$ is automatically a bijection between singletons. Equivalently, for every function $f : X \to Y$, the naturality squares of $\eta$ and $\mu$ are pullbacks in $\Set$.
+\end{proof}
+
+\subsection{The Unit-Collapse Quine \texorpdfstring{$\beta$}{beta}}
+
+Guided by the Yoneda decomposition of polynomial functors as coproducts of representables, we define $\beta : (X : \texttt{Type}) \to P.\code{Obj}\;X \to \texttt{Term P X}$ (\code{beta}) by collapsing the unit shape $\mathrm{false}$ from a depth-$1$ corolla down to a depth-$0$ leaf while keeping the non-unit shape $\mathrm{true}$ as a depth-$1$ corolla:
+\begin{align*}
+  \beta_X\langle \mathrm{false}, \mathrm{args}\rangle &\;:=\; \code{Term.leaf}\;(\mathrm{args}\;()), \\
+  \beta_X\langle \mathrm{true}, \mathrm{args}\rangle &\;:=\; \code{Term.node}\;\mathrm{true}\;(\lambda\_.\,\code{Term.leaf}\;(\mathrm{args}\;())).
+\end{align*}
+
+\begin{proposition}[Nontrivial Cartesian Quine, \code{hasQuine_M}]
+\label{prop:quine}
+The family $\beta$ satisfies $\code{HasQuine}\;M$ (conditions \textup{(Q1)}--\textup{(Q3)}). Moreover, $\beta : P \Rightarrow \mfree_P$ is itself a Cartesian natural transformation.
+\end{proposition}
+
+\begin{proof}
+We check the three conditions of \code{HasQuine} directly:
+\begin{enumerate}
+  \item[(Q1)] \emph{Naturality:} For $f : X \to Y$ and $v = \langle b, \mathrm{args}\rangle : P.\code{Obj}\;X$, we have $P.\code{map}\;f\;v = \langle b, f \circ \mathrm{args}\rangle$. If $b = \mathrm{false}$, both $\beta_Y(P.\code{map}\;f\;v)$ and $\code{Term.subst}\;(\code{leaf} \circ f)\;(\beta_X\;v)$ reduce definitionally to $\code{leaf}\;(f(\mathrm{args}\;()))$; if $b = \mathrm{true}$, both reduce definitionally to $\code{node}\;\mathrm{true}\;(\lambda\_.\,\code{leaf}\;(f(\mathrm{args}\;())))$. Thus both branches close by \code{rfl}.
+  \item[(Q2)] \emph{Section of \code{Term.interpret}:} For $v = \langle \mathrm{false}, \mathrm{args}\rangle$,
+  \[
+    \code{Term.interpret}\;M\;(\beta_X\;v) \;=\; M.\code{pure}\;(\mathrm{args}\;()) \;=\; \langle \mathrm{false}, \lambda\_.\,\mathrm{args}\;()\rangle \;=\; v
+  \]
+  by Lemma~\ref{lem:obj-ext}. For $v = \langle \mathrm{true}, \mathrm{args}\rangle$,
+  \begin{align*}
+    \code{Term.interpret}\;M\;(\beta_X\;v)
+    &= M.\code{bind}\;\langle \mathrm{true}, \mathrm{id}\rangle\;(\lambda\_.\,M.\code{pure}\;(\mathrm{args}\;())) \\
+    &= \langle \mathrm{true} \lor \mathrm{false},\; \lambda\_.\,\mathrm{args}\;()\rangle
+    \;=\; \langle \mathrm{true}, \mathrm{args}\rangle \;=\; v.
+  \end{align*}
+  \item[(Q3)] \emph{Nontriviality:} Take $X = \Unit$ and $v = \langle \mathrm{false}, \lambda\_.\,()\rangle$. Then $\beta_\Unit\;v = \code{Term.leaf}\;()$ has tree depth $0$, whereas $\code{Term.lift}\;v = \code{Term.node}\;\mathrm{false}\;(\lambda\_.\,\code{Term.leaf}\;())$ has tree depth $1$. By constructor disjointness of the inductive type \code{Term}, $\beta_\Unit\;v \neq \code{Term.lift}\;v$.
+\end{enumerate}
+Finally, both image trees $\code{leaf}\;x$ and $\code{node}\;\mathrm{true}\;(\lambda\_.\,\code{leaf}\;x)$ have exactly one leaf position, so the position map on leaves is bijective for both shapes; hence $\beta$ is Cartesian.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  box/.style={draw=blue!45!black, rounded corners=3pt, fill=blue!4, inner sep=4.5pt, font=\footnotesize},
+  wbox/.style={draw=orange!70!black, rounded corners=3pt, fill=orange!6, inner sep=4pt, font=\scriptsize},
+  nodecirc/.style={circle, draw=blue!55!black, fill=blue!10, inner sep=1.2pt, minimum size=15pt, font=\scriptsize\ttfamily},
+  leafbox/.style={rectangle, draw=teal!60!black, fill=teal!12, rounded corners=2pt, inner sep=2.2pt, font=\scriptsize\ttfamily}
+]
+  % Left panel: Section / retraction diagram
+  \begin{scope}
+    \node[font=\footnotesize\bfseries] at (0, 2.35) {(a) Quine section diagram};
+    \node[box] (P1) at (-2.15, 0.15) {$P = \Bool \times \Id$};
+    \node[box] (MP) at (0.0, 1.65) {$\mfree_P = \texttt{Term P}$};
+    \node[box] (P2) at (2.15, 0.15) {$P = \Bool \times \Id$};
+
+    \draw[->, thick, teal!65!black] (P1.north) to[bend left=24] node[above left, font=\scriptsize, xshift=2pt] {$\beta$ (quine)} (MP.west);
+    \draw[->, thick, orange!75!black, dashed] (P1.north east) to[bend right=14] node[below right, font=\scriptsize, xshift=-5pt, yshift=3pt] {$\eta_P = \code{lift}$} (MP.south west);
+    \draw[->, thick, blue!60!black] (MP.east) to[bend left=24] node[above right, font=\scriptsize, xshift=-2pt] {$\alpha_M = \code{interpret}$} (P2.north);
+    \draw[->, thick, black!75] (P1.east) -- node[below, font=\scriptsize] {$\mathrm{id}_P$} (P2.west);
+
+    \node[align=center, font=\scriptsize, text=black!80] at (0, -0.78) {
+      $\alpha_M \circ \beta = \mathrm{id}_P = \alpha_M \circ \eta_P$,\quad $\beta \neq \eta_P$\\
+      $M$ Cartesian ($2y$ writer monad for $(\Bool,\lor,\mathrm{false})$)
+    };
+  \end{scope}
+
+  % Divider
+  \draw[gray!40, dashed] (4.45, -1.2) -- (4.45, 2.55);
+
+  % Right panel: Concrete trees on X = Unit
+  \begin{scope}[xshift=9.35cm]
+    \node[font=\footnotesize\bfseries] at (0.15, 2.35) {(b) Action on $P.\code{Obj}\;\Unit$ (trees in $\texttt{Term P Unit}$)};
+
+    % Row 1: false
+    \node[box, minimum width=1.95cm] (vf) at (-3.35, 1.35) {$\langle \code{false}, ()\rangle$};
+    \node[leafbox] (bf) at (-0.85, 1.45) {leaf ()};
+    \node[font=\scriptsize, teal!65!black] at (-0.85, 0.92) {$\beta$: depth $0$};
+
+    \node[nodecirc] (lf1) at (1.35, 1.75) {F};
+    \node[leafbox] (lf2) at (1.35, 1.05) {leaf ()};
+    \draw[->, orange!75!black] (lf1) -- (lf2);
+    \node[font=\scriptsize, orange!75!black] at (2.85, 1.4) {$\code{lift}$: depth $1$};
+
+    \draw[->, thick, teal!65!black] (vf.east) -- node[above, font=\scriptsize] {$\beta$} (bf.west);
+    \node[font=\bfseries\color{red!70!black}] at (0.25, 1.4) {$\neq$};
+
+    % Row 2: true
+    \node[box, minimum width=1.95cm] (vt) at (-3.35, -0.35) {$\langle \code{true}, ()\rangle$};
+    \node[nodecirc] (bt1) at (-0.85, 0.05) {T};
+    \node[leafbox] (bt2) at (-0.85, -0.65) {leaf ()};
+    \draw[->, teal!65!black] (bt1) -- (bt2);
+    \node[font=\scriptsize, teal!65!black] at (-0.85, -1.08) {$\beta = \code{lift}$ (depth $1$)};
+
+    \node[wbox, align=left] (ev) at (2.45, -0.35) {
+      $\code{interpret}\;M$:\\
+      \texttt{leaf ()} $\mapsto \langle\code{false},()\rangle$\\
+      \texttt{F(leaf ())} $\mapsto \langle\code{false},()\rangle$\\
+      \texttt{T(leaf ())} $\mapsto \langle\code{true},()\rangle$
+    };
+
+    \draw[->, thick, teal!65!black] (vt.east) -- node[above, font=\scriptsize] {$\beta$} (bt1.west);
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Geometric summary of the counterexample $(P, M, \beta)$ on $X = \Unit$. \textbf{(a)}~Both the unit-collapse quine $\beta$ and the canonical depth-$1$ corolla embedding $\eta_P = \code{Term.lift}$ split the $\mfree$-algebra evaluation $\alpha_M = \code{Term.interpret}\;M$. \textbf{(b)}~On the unit shape $\langle \code{false}, ()\rangle$, $\beta$ outputs the depth-$0$ leaf while \code{Term.lift} outputs the depth-$1$ $\code{false}$-corolla (\texttt{F}); both evaluate under $\alpha_M$ to $\langle \code{false}, ()\rangle$. On $\langle \code{true}, ()\rangle$, both produce the depth-$1$ $\code{true}$-corolla (\texttt{T}), evaluating to $\langle \code{true} \lor \code{false}, ()\rangle = \langle \code{true}, ()\rangle$.}
+\label{fig:quine-action}
+\end{figure}
+
+Figure~\ref{fig:quine-action} summarizes the action of $\beta$, \code{Term.lift}, and \code{Term.interpret} on $X = \Unit$.
+
+\section{The Free-Monad Cardinality Gap and Proof of Non-Freeness}
+\label{sec:nonfree}
+
+How does one prove that $M$ is not isomorphic to $\mfree_Q$ for \emph{any} polynomial signature $Q$---quantifying over all types $Q.\code{Shape} : \texttt{Type}$ and arbitrary (possibly infinite or empty) arity families $Q.\code{Pos} : Q.\code{Shape} \to \texttt{Type}$? Remarkably, the Lean~4 proof \code{not_isFree_M} never even needs the monad-homomorphism axioms of \code{IsFree}; it refutes the mere existence of a pointwise bijection $e : (X : \texttt{Type}) \to P.\code{Obj}\;X \simeq \texttt{Term Q X}$ by uncovering a sharp cardinality gap satisfied by every free polynomial monad.
+
+\subsection{The Unary Tower Construction and Injectivity}
+
+Given any signature $Q$ and any shape $s : Q.\code{Shape}$, define the constant-branching tower of height $n$ over $\Unit$ (\code{tower}):
+\[
+  \code{tower}\;Q\;s : \N \to \texttt{Term Q Unit}, \qquad
+  \begin{cases}
+    \code{tower}\;Q\;s\;0 \;:=\; \code{Term.leaf}\;(), \\
+    \code{tower}\;Q\;s\;(n+1) \;:=\; \code{Term.node}\;s\;(\lambda\_.\,\code{tower}\;Q\;s\;n).
+  \end{cases}
+\]
+Note that \code{tower} requires no finiteness assumption on $Q.\code{Pos}\;s$: even if $Q.\code{Pos}\;s$ is an uncountable type, the constant function $\lambda\_.\,\code{tower}\;Q\;s\;n$ builds a well-founded tree of exact depth $n$. However, if $Q.\code{Pos}\;s$ were \emph{empty}, then every constant function $\emptyset \to \texttt{Term Q Unit}$ would be the same empty function, collapsing $\code{tower}\;Q\;s\;1 = \code{tower}\;Q\;s\;2 = \cdots$! Consequently, injectivity of \code{tower} requires a single witness $p : Q.\code{Pos}\;s$:
+
+\begin{lemma}[Tower Injectivity, \code{tower_injective}]
+\label{lem:tower-inj}
+Let $Q : \code{Signature}$, $s : Q.\code{Shape}$, and $p : Q.\code{Pos}\;s$. Then $\code{tower}\;Q\;s : \N \to \texttt{Term Q Unit}$ is injective.
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $m : \N$, generalizing $n : \N$.
+\begin{itemize}
+  \item \emph{Base case $m = 0$:} If $n = 0$, then $0 = 0$. If $n = n' + 1$, then $\code{leaf}\;() = \code{node}\;s\;(\dots)$ is impossible by constructor disjointness.
+  \item \emph{Inductive step $m = m' + 1$:} If $n = 0$, constructor disjointness yields a contradiction. If $n = n' + 1$, injectivity of the constructor \code{Term.node} extracts equality of the child functions:
+  \[
+    (\lambda\_.\,\code{tower}\;Q\;s\;m') \;=\; (\lambda\_.\,\code{tower}\;Q\;s\;n').
+  \]
+  Applying both functions to the witness position $p : Q.\code{Pos}\;s$ (\texttt{congrFun hargs p}) gives $\code{tower}\;Q\;s\;m' = \code{tower}\;Q\;s\;n'$. The induction hypothesis yields $m' = n'$, hence $m' + 1 = n' + 1$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{The Functorial Cardinality Dichotomy}
+
+Lemma~\ref{lem:tower-inj} immediately implies a clean structural dichotomy for every free polynomial monad $\mfree_Q = \texttt{Term Q}$ that vanishes on the empty set:
+
+\begin{theorem}[Free-Monad Cardinality Gap]
+\label{thm:card-gap}
+Let $Q : \code{Signature}$ be any polynomial signature such that $\texttt{Term Q Empty}$ is empty. Then either:
+\begin{enumerate}
+  \item $Q.\code{Shape}$ is empty, in which case $|\texttt{Term Q Unit}| = 1$ (every element equals $\code{Term.leaf}\;()$); or
+  \item $Q.\code{Shape}$ is nonempty, in which case every shape $s : Q.\code{Shape}$ has nonempty position type $Q.\code{Pos}\;s$, and $\texttt{Term Q Unit}$ is infinite (receiving the injection $\code{tower}\;Q\;s : \N \hookrightarrow \texttt{Term Q Unit}$).
+\end{enumerate}
+In particular, no polynomial signature $Q$ can satisfy both $\texttt{Term Q Empty} = \emptyset$ and $2 \le |\texttt{Term Q Unit}| < \infty$.
+\end{theorem}
+
+\begin{proof}
+Suppose $\texttt{Term Q Empty}$ is empty. By classical excluded middle on $\texttt{Nonempty Q.Shape}$:
+\begin{itemize}
+  \item \emph{Case 1 ($Q.\code{Shape}$ is nonempty):} Pick $s : Q.\code{Shape}$. We claim $Q.\code{Pos}\;s$ is nonempty. Otherwise, $\texttt{IsEmpty (Q.Pos s)}$ gives an ex-falso function $! : Q.\code{Pos}\;s \to \texttt{Term Q Empty}$, whence $\code{Term.node}\;s\;! \in \texttt{Term Q Empty}$, contradicting emptiness of $\texttt{Term Q Empty}$. Picking $p : Q.\code{Pos}\;s$, Lemma~\ref{lem:tower-inj} yields the injection $\code{tower}\;Q\;s : \N \hookrightarrow \texttt{Term Q Unit}$.
+  \item \emph{Case 2 ($Q.\code{Shape}$ is empty):} Given any $t_1, t_2 : \texttt{Term Q Unit}$, neither can be a \code{node} (whose label would inhabit $Q.\code{Shape}$), so $t_1 = \code{leaf}\;u_1 = \code{leaf}\;() = \code{leaf}\;u_2 = t_2$. Thus $\texttt{Term Q Unit}$ is a singleton. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  root/.style={draw=blue!55!black, rounded corners=4pt, fill=blue!6, inner sep=4.5pt, font=\footnotesize, align=center},
+  branch/.style={draw=teal!60!black, rounded corners=3pt, fill=teal!5, inner sep=4pt, font=\scriptsize, align=center, minimum width=3.2cm},
+  contra/.style={draw=red!65!black, rounded corners=3pt, fill=red!6, inner sep=3.5pt, font=\scriptsize, align=center, minimum width=3.45cm},
+  tnode/.style={circle, draw=blue!55!black, fill=blue!12, inner sep=1.2pt, minimum size=14pt, font=\scriptsize\ttfamily},
+  tleaf/.style={rectangle, draw=teal!60!black, fill=teal!12, rounded corners=2pt, inner sep=2pt, font=\scriptsize\ttfamily}
+]
+  % Top panel: 3-way trichotomy across full width
+  \node[font=\footnotesize\bfseries] at (0, 2.75) {(a) Exhaustive signature trichotomy in \code{not_isFree_M}};
+  \node[root] (Q) at (0, 1.98) {Assume $e : P.\code{Obj} \simeq \texttt{Term Q}$ \quad ($|P(\Empty)| = 0$,\quad $|P(\Unit)| = 2$)};
+
+  \node[branch] (B1) at (-4.3, 0.72) {$\exists s,\, Q.\code{Pos}\;s = \emptyset$\\ (nullary shape)};
+  \node[branch] (B2) at (0.0, 0.72) {$Q.\code{Shape} = \emptyset$\\ (empty signature)};
+  \node[branch] (B3) at (4.3, 0.72) {$Q.\code{Shape} \neq \emptyset$ and\\ $\forall s,\, Q.\code{Pos}\;s \neq \emptyset$};
+
+  \node[contra] (C1) at (-4.3, -0.58) {$\code{node}\;s\;! \in \texttt{Term Q Empty}$\\ contradicts $P(\Empty) = \emptyset$};
+  \node[contra] (C2) at (0.0, -0.58) {$|\texttt{Term Q Unit}| = 1$\\ forces $\code{false} = \code{true}$};
+  \node[contra] (C3) at (4.3, -0.58) {$t_0, t_1, t_2$ distinct via \code{tower}\\ pigeonhole in $|\Bool| = 2$};
+
+  \draw[->, thick] (Q.south west) -- (B1.north);
+  \draw[->, thick] (Q.south) -- (B2.north);
+  \draw[->, thick] (Q.south east) -- (B3.north);
+  \draw[->, thick, red!65!black] (B1) -- (C1);
+  \draw[->, thick, red!65!black] (B2) -- (C2);
+  \draw[->, thick, red!65!black] (B3) -- (C3);
+
+  % Horizontal divider
+  \draw[gray!40, dashed] (-6.2, -1.25) -- (6.2, -1.25);
+
+  % Bottom panel: Witness trees on left, pigeonhole summary on right
+  \node[font=\footnotesize\bfseries] at (0, -1.58) {(b) Unary witness trees \texttt{tower Q s n} and pigeonhole contradiction};
+
+  % t0
+  \node[font=\scriptsize\bfseries] at (-5.4, -2.05) {$t_0$ ($d=0$)};
+  \node[tleaf] (l0) at (-5.4, -2.55) {leaf ()};
+
+  % t1
+  \node[font=\scriptsize\bfseries] at (-3.65, -2.05) {$t_1$ ($d=1$)};
+  \node[tnode] (n1) at (-3.65, -2.55) {s};
+  \node[tleaf] (l1) at (-3.65, -3.3) {leaf ()};
+  \draw[->, thick, orange!75!black] (n1) -- node[right, font=\scriptsize] {$p$} (l1);
+
+  % t2
+  \node[font=\scriptsize\bfseries] at (-1.9, -2.05) {$t_2$ ($d=2$)};
+  \node[tnode] (n2a) at (-1.9, -2.55) {s};
+  \node[tnode] (n2b) at (-1.9, -3.25) {s};
+  \node[tleaf] (l2) at (-1.9, -3.95) {leaf ()};
+  \draw[->, thick, orange!75!black] (n2a) -- node[right, font=\scriptsize] {$p$} (n2b);
+  \draw[->, thick, orange!75!black] (n2b) -- node[right, font=\scriptsize] {$p$} (l2);
+
+  \node[anchor=west, align=left, font=\scriptsize, draw=gray!55, rounded corners=3pt, fill=gray!5, inner sep=5pt] at (-0.65, -3.05) {
+    \textbf{Injectivity \& Pigeonhole (\code{not_isFree_M}):}\\
+    1.\ Eval at $p \in Q.\code{Pos}\;s \implies t_0, t_1, t_2$ pairwise distinct.\\
+    2.\ Pull back $a_k = e_\Unit^{-1}(t_k) \in \Bool \times \Unit$ ($k=0,1,2$).\\
+    3.\ By \code{obj_ext}, $a_0.1, a_1.1, a_2.1 \in \Bool$ pairwise distinct $\implies \bot$.
+  };
+\end{tikzpicture}%
+}
+\caption{Structure of the non-freeness proof \code{not_isFree_M}. \textbf{(a)}~Every polynomial signature $Q$ falls into one of three exhaustive branches, each contradicting the cardinality pair $(|P(\Empty)|, |P(\Unit)|) = (0, 2)$. \textbf{(b)}~In the positive-arity branch, evaluating child functions at a single witness position $p \in Q.\code{Pos}\;s$ proves injectivity of \texttt{tower Q s}, producing three distinct elements $t_0, t_1, t_2 \in \texttt{Term Q Unit}$ whose preimages violate pigeonhole in $\Bool$.}
+\label{fig:cardinality-gap}
+\end{figure}
+
+\begin{corollary}[Non-Freeness of $M$ and Main Disproof, \code{not_isFree_M}, \code{disproof_proof}, \code{OMA.disproof}]
+\label{cor:not-free}
+$\neg\,\code{IsFree}\;M$, and consequently $\neg\,(\forall P\,M,\; \code{HasQuine}\;M \to \code{IsFree}\;M)$.
+\end{corollary}
+
+\begin{proof}
+Assume for contradiction that $\langle Q, e, \_, \_ \rangle$ witnesses $\code{IsFree}\;M$. For any $t : \texttt{Term Q Empty}$, the second projection $(e_\Empty^{-1}(t)).2\;()$ inhabits $\Empty$, proving $\texttt{IsEmpty (Term Q Empty)}$. By Theorem~\ref{thm:card-gap}:
+\begin{itemize}
+  \item If $Q.\code{Shape}$ is nonempty (with witness $s : Q.\code{Shape}$ and $p : Q.\code{Pos}\;s$), set $a_k := e_\Unit^{-1}(\code{tower}\;Q\;s\;k) \in P.\code{Obj}\;\Unit$ for $k \in \{0, 1, 2\}$. By Lemma~\ref{lem:tower-inj} and injectivity of $e_\Unit^{-1}$, $a_0, a_1, a_2$ are pairwise distinct. By Lemma~\ref{lem:obj-ext} (since $a_k.2\;() = ()$ automatically in $\Unit$), their Boolean tags $a_0.1, a_1.1, a_2.1 \in \Bool$ are pairwise distinct, which is impossible by an $8$-way exhaustive case split on $\Bool^3$.
+  \item If $Q.\code{Shape}$ is empty, then $\texttt{Term Q Unit}$ is subsingleton, so $e_\Unit\langle \mathrm{false}, \lambda\_.\,()\rangle = e_\Unit\langle \mathrm{true}, \lambda\_.\,()\rangle$. Injectivity of $e_\Unit$ gives $\langle \mathrm{false}, \lambda\_.\,()\rangle = \langle \mathrm{true}, \lambda\_.\,()\rangle$, whence $\mathrm{false} = \mathrm{true}$, contradiction.
+\end{itemize}
+Combining Proposition~\ref{prop:quine} (\code{hasQuine_M}) with $\neg\,\code{IsFree}\;M$ (\code{not_isFree_M}) refutes \code{OMA.S_mo_441514.main}, yielding \code{disproof_proof} and \code{OMA.disproof}.
+\end{proof}
+
+Notice how clean the pigeonhole step in Lean~4 is (lines 117--136 of \code{mo-441514.lean}): rather than importing heavy cardinality machinery (\code{Fintype.card} or \code{Infinite}), the proof instantiates just the first $3$ tower elements $t_0, t_1, t_2$ and dispatches the $2^3 = 8$ Boolean combinations in four lines of pure kernel tactics.
+
+\section{Natural Sections vs.\ Monad-Map Quines and the Finite Writer Landscape}
+\label{sec:monad-map}
+
+To place our formal disproof inside the wider category-theoretic picture raised by David Spivak, Brandon Shapiro, and Kevin Carlson~\cite{mo441514}, we analyze (i)~the full space of natural quine transformations on $M$, (ii)~the exact obstruction that arises when $\beta$ is required to be a \emph{monad morphism}, and (iii)~the landscape of all finite writer monads of orders $1, 2, 3$.
+
+\subsection{Yoneda Classification of All Natural Quines on Writer Monads}
+
+For any monoid $(S, \cdot, e)$ with associated polynomial writer functor $P_S(X) = \sum_{s \in S} X^{\Unit} \cong S \times X$, the free monad $\mfree_{P_S}(X) = \texttt{Term } P_S\; X$ is canonically isomorphic to $S^* \times X$, where $S^*$ is the free monoid of finite words over the alphabet $S$: a tree $\code{node}\;s_1\;(\lambda\_.\,\cdots \code{node}\;s_k\;(\lambda\_.\,\code{leaf}\;x)\cdots)$ corresponds bijectively to the pair $(s_1 s_2 \cdots s_k, x) \in S^* \times X$, with $\code{leaf}\;x$ corresponding to the empty word $(\varepsilon, x)$. Under this identification, the evaluation map $\alpha_{M_S} : S^* \times X \to S \times X$ is simply word multiplication:
+\[
+  \alpha_{M_S}(s_1 \cdots s_k, x) \;=\; (s_1 \cdot s_2 \cdots s_k,\; x), \qquad \alpha_{M_S}(\varepsilon, x) \;=\; (e, x).
+\]
+By the Yoneda lemma~\cite{maclane1998categories}, since $P_S = \coprod_{s \in S} \mathrm{Hom}(\Unit, -)$, the set of \emph{all} natural transformations $\beta : P_S \Rightarrow \mfree_{P_S}$ decomposes completely across shapes with no inter-shape compatibility constraint (exactly as Brandon Shapiro noted~\cite{mo441514}):
+\[
+  \Nat(P_S, \mfree_{P_S}) \;\cong\; \prod_{s \in S} \mfree_{P_S}(\Unit) \;\cong\; \prod_{s \in S} S^*.
+\]
+Explicitly, every function $\varphi : S \to S^*$ defines a natural transformation $\beta_\varphi(s, x) = (\varphi(s), x)$, and $\beta_\varphi$ is a section of $\alpha_{M_S}$ if and only if $\mathrm{prod}(\varphi(s)) = s$ for every $s \in S$. The canonical lift $\code{Term.lift}$ corresponds to the length-$1$ singleton map $\varphi_{\mathrm{lift}}(s) = [s]$.
+
+\begin{corollary}[Abundance of Natural Quines for $M$]
+\label{cor:abundance}
+For our counterexample monad $M$ with $S = (\Bool, \lor, \mathrm{false})$, natural sections $\beta_\varphi : P \Rightarrow \mfree_P$ correspond bijectively to pairs $(w_{\mathrm{F}}, w_{\mathrm{T}}) \in \Bool^* \times \Bool^*$ where $w_{\mathrm{F}} \in \{\mathrm{false}\}^*$ (any finite string of $\mathrm{false}$'s, including $\varepsilon$) and $w_{\mathrm{T}} \in \Bool^* \setminus \{\mathrm{false}\}^*$ (any finite string containing at least one $\mathrm{true}$). Restricting to trees of depth $\le d$ (so $|w| \le d$, total $2^{d+1}-1$ trees), there are exactly $d + 1$ valid choices for $w_{\mathrm{F}}$ and $(2^{d+1} - 1) - (d + 1) = 2^{d+1} - d - 2$ valid choices for $w_{\mathrm{T}}$, yielding
+\[
+  N_{\lor}(d) \;=\; (d+1)(2^{d+1} - d - 2)
+\]
+natural sections of depth $\le d$ (all but one nontrivial). At $d = 5$ ($63$ trees total), $M$ admits $6 \times 57 = 342$ natural sections and $341$ nontrivial quines. By contrast, for the cyclic group $\Z/2\Z = (\Bool, \oplus, \mathrm{false})$ of the same order $2$, parity yields $32$ trees evaluating to $\mathrm{false}$ and $31$ evaluating to $\mathrm{true}$ at depth $\le 5$, giving $32 \times 31 = 992$ natural sections ($991$ nontrivial quines).
+\end{corollary}
+
+In particular, \emph{every} monoid $(S, \cdot, e)$---free or non-free, finite or infinite---admits the canonical \emph{unit-collapse quine} $\varphi_{\mathrm{uc}}(e) = \varepsilon$ and $\varphi_{\mathrm{uc}}(s) = [s]$ for $s \neq e$. Our Lean~4 quine \code{beta} is precisely $\beta_{\varphi_{\mathrm{uc}}}$ for $(\Bool, \lor, \mathrm{false})$.
+
+\subsection{Why Requiring a Monad Morphism Changes Everything}
+
+In his comment on MathOverflow~441514, Brandon Shapiro observed that while $\eta_t : t \Rightarrow \mfree_t$ is \emph{not} a monad morphism, the canonical quine $\mfree_{\eta_p} : \mfree_p \Rightarrow \mfree_{\mfree_p}$ of a free monad \emph{is} a monad morphism, suggesting the strengthened question: \emph{if a polynomial monad $M$ admits a monad-morphism section $\beta : M \Rightarrow \mfree_M$ of $\alpha_M$, must $M$ be free?}
+
+First, observe how our Lean~4 quine \code{beta} behaves with respect to the two monad-morphism axioms:
+\begin{itemize}
+  \item \textbf{Unit preservation holds:} $\beta_X(M.\code{pure}\;x) = \beta_X\langle \mathrm{false}, \lambda\_.\,x\rangle = \code{Term.leaf}\;x$ for all $X$ and $x \in X$.
+  \item \textbf{Multiplication / bind preservation fails:} Taking $X = Y = \Unit$, $a = \langle \mathrm{true}, \lambda\_.\,()\rangle$, and $f = \lambda\_.\,\langle \mathrm{true}, \lambda\_.\,()\rangle$, we obtain
+  \begin{align*}
+    \beta_\Unit(M.\code{bind}\;a\;f)
+    &= \beta_\Unit\langle \mathrm{true} \lor \mathrm{true}, \lambda\_.\,()\rangle
+    = \code{node}\;\mathrm{true}\;(\lambda\_.\,\code{leaf}\;()) && (\text{depth } 1), \\
+    \code{Term.subst}\;(\beta_\Unit \circ f)\;(\beta_\Unit\;a)
+    &= \code{node}\;\mathrm{true}\;(\lambda\_.\,\code{node}\;\mathrm{true}\;(\lambda\_.\,\code{leaf}\;())) && (\text{depth } 2).
+  \end{align*}
+\end{itemize}
+Figure~\ref{fig:monad-map-obstruction} depicts this exact depth-$1$ vs.\ depth-$2$ failure. In fact, the obstruction is completely general and explains Kevin Carlson's comment~\cite{mo441514}:
+
+\begin{proposition}[Monad-Map Obstruction for Writer Monads]
+\label{prop:monad-map-obstruction}
+Let $(S, \cdot, e)$ be a monoid and let $M_S$ be its polynomial writer monad on $P_S(X) \cong S \times X$.
+\begin{enumerate}
+  \item A natural transformation $\beta_\varphi : P_S \Rightarrow \mfree_{P_S}$ ($\varphi : S \to S^*$) is a monad-morphism section of $\alpha_{M_S}$ if and only if $\varphi : S \to S^*$ is a monoid homomorphism with $\mathrm{prod} \circ \varphi = \mathrm{id}_S$.
+  \item If $S$ admits such a monoid-morphism section $\varphi$, then every element $s \in S \setminus \{e\}$ has \emph{infinite order} (in fact $s^i \neq s^j$ for all distinct $i, j \ge 0$). In particular, \textbf{no} nontrivial finite monoid $S$ ($2 \le |S| < \infty$) and no monoid containing a non-identity idempotent or torsion element admits a monad-map quine.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), $\beta_\varphi$ preserves \code{pure} iff $\varphi(e) = \varepsilon$, and preserves \code{bind} (equivalently $\mu$) iff $\varphi(s_1 \cdot s_2) = \varphi(s_1)\varphi(s_2)$ (word concatenation in $S^*$), because Kleisli substitution of unary trees concatenates their shape-label words. Combining this with the section condition $\mathrm{prod}(\varphi(s)) = s$ proves~(1).
+
+For~(2), suppose $\varphi : S \to S^*$ is a monoid homomorphism splitting $\mathrm{prod}$, and let $s \in S \setminus \{e\}$. Since $\mathrm{prod}(\varepsilon) = e \neq s = \mathrm{prod}(\varphi(s))$, the word $\varphi(s)$ cannot be empty, so its length satisfies $|\varphi(s)| \ge 1$. Because word length $|\cdot| : S^* \to (\N, +, 0)$ is a monoid homomorphism, for every $n \in \N$ we have
+\[
+  |\varphi(s^n)| \;=\; n \cdot |\varphi(s)|.
+\]
+Since $|\varphi(s)| \ge 1$, the map $n \mapsto |\varphi(s^n)|$ is strictly increasing, forcing $s^i \neq s^j$ for all $0 \le i < j$. In any finite monoid $S$ with $|S| \ge 2$, the pigeonhole principle produces $1 \le i < j \le |S|$ with $s^i = s^j$ for every $s \in S \setminus \{e\}$, yielding a contradiction.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  tnode/.style={circle, draw=blue!55!black, fill=blue!12, inner sep=1.5pt, minimum size=16pt, font=\scriptsize\ttfamily},
+  tleaf/.style={rectangle, draw=teal!60!black, fill=teal!12, rounded corners=2pt, inner sep=2.5pt, font=\scriptsize\ttfamily},
+  box/.style={draw=gray!60, rounded corners=3pt, fill=gray!5, inner sep=5pt, font=\footnotesize}
+]
+  \node[box] (start) at (0, 1.35) {$a = \langle \code{true}, ()\rangle$, \quad $f(()) = \langle \code{true}, ()\rangle$};
+
+  % Left route: bind then beta
+  \node[box, draw=teal!60!black, fill=teal!5] (midL) at (-3.5, 0.15) {$M.\code{bind}\;a\;f = \langle \code{true} \lor \code{true}, ()\rangle = \langle \code{true}, ()\rangle$};
+  \node[tnode] (L1) at (-3.5, -0.95) {T};
+  \node[tleaf] (L2) at (-3.5, -1.8) {leaf ()};
+  \draw[->, teal!65!black] (L1) -- (L2);
+  \node[font=\scriptsize\bfseries, teal!65!black] at (-1.85, -1.35) {depth $1$};
+
+  % Right route: beta then subst
+  \node[box, draw=orange!70!black, fill=orange!6] (midR) at (3.5, 0.15) {$\beta(a) = \texttt{T(leaf ())}$, \quad $\beta(f(())) = \texttt{T(leaf ())}$};
+  \node[tnode] (R1) at (3.5, -0.8) {T};
+  \node[tnode] (R2) at (3.5, -1.55) {T};
+  \node[tleaf] (R3) at (3.5, -2.35) {leaf ()};
+  \draw[->, orange!75!black] (R1) -- (R2);
+  \draw[->, orange!75!black] (R2) -- (R3);
+  \node[font=\scriptsize\bfseries, orange!75!black] at (5.15, -1.55) {depth $2$};
+
+  \draw[->, thick, teal!65!black] (start.south west) -- node[above left, font=\scriptsize] {$M.\code{bind}$} (midL.north);
+  \draw[->, thick, teal!65!black] (midL.south) -- node[left, font=\scriptsize] {$\beta$} (L1.north);
+
+  \draw[->, thick, orange!75!black] (start.south east) -- node[above right, font=\scriptsize] {$\beta$} (midR.north);
+  \draw[->, thick, orange!75!black] (midR.south) -- node[right, font=\scriptsize] {\code{Term.subst}} (R1.north);
+
+  \node[font=\large\bfseries, text=red!70!black] at (0.0, -1.45) {$\neq$};
+  \node[font=\scriptsize, text=red!70!black, align=center] at (0.0, -2.05) {monad-map \code{bind}\\ axiom fails ($1 \neq 2$)};
+\end{tikzpicture}
+\caption{Tree-depth obstruction to monad-morphism quines on the Boolean-OR writer monad $M$. While $\beta$ preserves \code{pure}, applying \code{bind} before $\beta$ collapses $\code{true} \lor \code{true} = \code{true}$ to a depth-$1$ tree, whereas applying $\beta$ before \code{Term.subst} stacks two \code{true} nodes into a depth-$2$ tree. By Proposition~\ref{prop:monad-map-obstruction}, no choice of section $\beta'$ can overcome this obstruction on any nontrivial finite monoid.}
+\label{fig:monad-map-obstruction}
+\end{figure}
+
+Table~\ref{tab:landscape} summarizes the complete finite writer-monad landscape for all monoids of orders $1$, $2$, and $3$ up to isomorphism (exhaustively enumerated by our independent Python verifier): at order $1$, the trivial monoid gives the free identity monad $\Id \cong \mfree_0$, which admits the unique monad-map quine $\beta(e, x) = \code{leaf}\;x$; at orders $2$ ($2$ monoids up to isomorphism: $(\Bool, \lor, \mathrm{false})$ and $\Z/2\Z$) and $3$ ($7$ monoids up to isomorphism), \emph{every} monoid yields a Cartesian non-free polynomial writer monad with a unit-collapse nontrivial quine, and \emph{none} admits a monad-map quine.
+
+\begin{table}[t]
+\centering
+\caption{Complete landscape of finite polynomial writer monads $M_S$ ($P_S(X) \cong S \times X$) across all monoids $S$ of orders $|S| \in \{1, 2, 3\}$ up to isomorphism (verified exhaustively by \code{scripts/01_verify_artifact.py}).}
+\label{tab:landscape}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Order $|S|$ & Monoids (up to iso) & Free & Non-free & Nontrivial quine & Monad-map quine \\
+\midrule
+$1$ & $1$ & $1$ ($\Id \cong \mfree_0$) & $0$ & $1$ & $1$ \\
+$2$ & $2$ & $0$ & $2$ & $2$ & $0$ \\
+$3$ & $7$ & $0$ & $7$ & $7$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Lean~4 Architecture, Declaration Traceability, and Verification}
+\label{sec:verification}
+
+\subsection{Lean~4 Proof Architecture and Axiom Hygiene}
+
+Our Lean~4 formalization \code{lean/mo-441514.lean} compiles cleanly under \code{leanprover/lean4:v4.33.1} against Mathlib (commit \tcode{0df444a360eaa60ab8c11dca51a86af692955474}) and imports \code{OMAStatements.S_mo_441514} verbatim without modifying a single byte of the upstream problem specification. Its metrics are:
+\begin{itemize}
+  \item \textbf{Proof file (\code{lean/mo-441514.lean}):} $157$ lines, $4{,}767$ bytes, $6$ theorems/lemmas, $4$ definitions/abbreviations;\\
+  SHA-256: \tcode{6c197657ea1074500ba713bbc725451d64b54c9a0052ab08103b1f6853561f88}.
+  \item \textbf{Statement file (\code{lean/OMAStatements/S_mo_441514.lean}):} $63$ lines, $2{,}656$ bytes, $1$ theorem (\code{main}), $10$ definitions/structures/inductives;\\
+  SHA-256: \tcode{2e129691786e0caaba50026b2489248ee8f7ba632810ec733687e9ede5a92b23}.
+  \item \textbf{Zero unsound escape hatches:} Static audit confirms zero occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, \code{extern}, or \code{partial}.
+  \item \textbf{Standard axioms only:} Official kernel verification (\code{lefttosolve2/open-math-agents} \code{tools/check.sh}, verdict \code{accepted}) reports strictly the standard axiom trio \code{propext}, \code{Classical.choice}, and \code{Quot.sound}. Notably, every construction (\code{P}, \code{M}, \code{beta}, \code{tower}) and proof up through \code{hasQuine_M} and \code{tower_injective} is purely constructive; \code{Classical.choice} enters solely via the two excluded-middle case splits on $\texttt{Nonempty Q.Shape}$ and $\texttt{Nonempty (Q.Pos s)}$ inside \code{not_isFree_M} (lines~109 and~112).
+  \item \textbf{Exact target export:} Line~156 exports
+  \[
+    \texttt{theorem OMA.disproof : }\neg\texttt{ (type\_of\% @OMA.S\_mo\_441514.main)},
+  \]
+  discharging the exact negation of \code{OMA.S_mo_441514.main}.
+\end{itemize}
+
+Table~\ref{tab:traceability} provides a complete \code{leanblueprint}-style declaration traceability matrix mapping every declaration in \code{lean/mo-441514.lean} to its exact line number, mathematical counterpart in this paper, and proof mechanism.
+
+\begin{table}[t]
+\centering
+\caption{Complete Declaration Traceability Matrix for \code{lean/mo-441514.lean} ($157$ lines, $10$ declarations). Every identifier is audited programmatically against the source file by \code{scripts/03_review_harness.py}.}
+\label{tab:traceability}
+\scriptsize
+\begin{tabular}{@{}rllp{6.5cm}@{}}
+\toprule
+Line & Lean~4 Declaration & Paper Ref. & Role / Kernel Proof Mechanism \\
+\midrule
+16 & \tcode{P} (\texttt{private abbrev}) & Sec.~\ref{sec:counterexample} & Signature $\code{Shape} := \Bool$, $\code{Pos}\;\_ := \Unit$ ($P(X) \cong \Bool \times X$) \\
+20 & \tcode{obj_ext} (\texttt{private lemma}) & Lem.~\ref{lem:obj-ext} & Extensionality of $P.\code{Obj}\;X$ via \code{funext} on $\Unit$ \\
+33 & \tcode{M} (\texttt{private def}) & Prop.~\ref{prop:monad-cartesian} & Writer \code{PolyMonad} for $(\Bool, \lor, \mathrm{false})$; \code{Bool.or_assoc} \\
+59 & \tcode{beta} (\texttt{private def}) & Sec.~\ref{sec:counterexample} & Unit-collapse quine ($\code{false} \mapsto \code{leaf}$, $\code{true} \mapsto \code{node}$) \\
+63 & \tcode{hasQuine_M} (\texttt{private lemma}) & Prop.~\ref{prop:quine} & Naturality (\code{rfl}), section (\code{obj_ext}), nontriviality on $\Unit$ \\
+82 & \tcode{tower} (\texttt{private def}) & Sec.~\ref{sec:nonfree} & Recursive unary tower $\N \to \texttt{Term Q Unit}$ of height $n$ \\
+86 & \tcode{tower_injective} (\texttt{private lemma}) & Lem.~\ref{lem:tower-inj} & Structural induction + \texttt{congrFun hargs p} at $p : Q.\code{Pos}\;s$ \\
+105 & \tcode{not_isFree_M} (\texttt{private lemma}) & Thm.~\ref{thm:card-gap}, Cor.~\ref{cor:not-free} & Empty/unit cardinality gap; $3$-element pigeonhole on $\Bool$ \\
+150 & \tcode{disproof_proof} (\texttt{theorem}) & Thm.~\ref{thm:main} & Applies \texttt{hmain P M hasQuine\_M} to contradict \code{not_isFree_M} \\
+156 & \tcode{OMA.disproof} (\texttt{theorem}) & Thm.~\ref{thm:main} & Top-level export refuting \tcode{OMA.S_mo_441514.main} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent Pure-Python Verification}
+
+To provide defense-in-depth independent of the Lean~4 runtime, \code{scripts/01_verify_artifact.py} implements a pure-stdlib Python verifier (sharing zero code with Lean) that explicitly constructs the polynomial signature $P$, the writer monad $M$, well-founded syntax trees, substitution, evaluation, and Cartesian pullback squares on finite sets, completing in $0.023\text{ s}$. Table~\ref{tab:python-audit} records the exact quantitative outcomes saved to \code{reports/verification_report.json}.
+
+\begin{table}[t]
+\centering
+\caption{Summary of independent pure-Python verification checks (\code{scripts/01_verify_artifact.py}, runtime $0.023\text{ s}$, all checks passed).}
+\label{tab:python-audit}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Verification Category & Exact Check Performed & Count / Outcome \\
+\midrule
+Static Lean hygiene & Forbidden tokens (\code{sorry}/\code{axiom}/\code{native_decide}/etc.) & $0$ hits \\
+& Proof / statement exact dimensions & $157$ / $63$ lines \\
+& Proof / statement exact byte sizes & $4{,}767$ / $2{,}656$ bytes \\
+\midrule
+\code{PolyMonad} laws & \code{pure_bind} exhaustive on $|X| \le 3, |Y| \le 2$ & $262$ passed \\
+($2{,}056$ checks total) & \code{bind_pure} exhaustive on $|X| \le 5$ & $30$ passed \\
+& \code{bind_assoc} exhaustive on finite triples $(|X|,|Y|,|Z|)$ & $1{,}480$ passed \\
+& \code{bind_map} exhaustive on $|X|, |Y| \le 3$ & $284$ passed \\
+\midrule
+Quine \code{beta} laws & Naturality $\beta_Y(P.\code{map}\;f\;v) = \code{subst}(\code{leaf}\circ f)(\beta_X\;v)$ & $284$ passed \\
+($314$ checks + witness) & Section $(\beta_X\;v).\code{interpret}\;M = v$ on $|X| \le 5$ & $30$ passed \\
+& Nontriviality $\beta_\Unit\langle\code{false},()\rangle \neq \code{lift}\langle\code{false},()\rangle$ & Verified ($0 \neq 1$) \\
+\midrule
+Cartesianity pullbacks & Pullback squares verified for $\eta$, $\mu$, and $\beta$ ($|X|,|Y|\le 3$) & $60 + 60 + 60 = 180$ \\
+\midrule
+Section \& obstruction & Depth-$\le 5$ trees in $\texttt{Term P Unit}$ & $63$ trees \\
+analysis & $(\Bool,\lor,\mathrm{false})$ sections / nontrivial quines / monad maps & $342$ / $341$ / $0$ \\
+& $(\Z/2\Z,\oplus,\mathrm{false})$ sections / nontrivial quines & $992$ / $991$ \\
+\midrule
+Non-freeness gap & Finite signatures $Q$ ($|\code{Shape}| \le 3$, arities $\le 3$, up to iso) & $35$ tested \\
+& Split: empty shape / nullary shape / positive-arity tower & $1$ / $15$ / $19$ \\
+\midrule
+Writer landscape & Monoids up to isomorphism of orders $1, 2, 3$ & $1$ / $2$ / $7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Primary-Source Prior-Art Audit and Methodology Disclosure}
+
+Following primary-source verification discipline, \code{scripts/02_prior_art_audit.py} directly queried six primary endpoints on December~3, 2026 (\code{reports/prior_art_report.json}):
+\begin{enumerate}
+  \item \textbf{Upstream Git tree (\code{lefttosolve2/open-math-agents}, commit \tcode{29f946d4efca}):} \code{statements/mo-441514.lean} is present, while \code{proofs/mo-441514.lean} is absent (unmerged).
+  \item \textbf{Live pending queue (\code{lefttosolve.com/api/pending}):} Zero competing pending PRs for \code{proofs/mo-441514.lean} as of \code{2026-12-03T08:07:43Z}.
+  \item \textbf{MathOverflow API (Question~441514):} Confirmed unanswered (\texttt{answer\_count: 0}) since its creation by David Spivak on \code{2023-02-24T02:21:20Z}, with two comments by David Spivak (citing Brandon Shapiro) and Kevin Carlson.
+  \item \textbf{Zenodo, arXiv, OpenAlex, and Crossref:} Zero prior Lean~4 formalizations or preprints resolving MathOverflow~441514; all $8$ cited DOIs plus arXiv~\code{2312.00990} were programmatically verified against Crossref and arXiv Atom APIs.
+\end{enumerate}
+
+\noindent\textbf{Methodology and AI-Tooling Disclosure.} Automated proof search, Lean~4 formalization drafting, independent verification scripting, and manuscript typesetting were assisted by AI agent tooling under human-in-the-loop mathematical review by the Litang Academic Club. Every mathematical claim in the formal disproof rests strictly on Lean~4's trusted kernel checking \code{lean/mo-441514.lean} against the verbatim upstream statement \code{lean/OMAStatements/S_mo_441514.lean} with standard axioms only, supplemented by the standalone pure-Python verifier in \code{scripts/01_verify_artifact.py}.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have delivered a compact, kernel-verified Lean~4 disproof (\code{OMA.disproof}) resolving David Spivak's MathOverflow Question~441514 as formalized in \code{OMA.S_mo_441514.main}. The Cartesian linear writer monad $M$ of the two-element idempotent monoid $(\Bool, \lor, \mathrm{false})$ on $P(X) \cong \Bool \times X$ simultaneously admits an explicit Cartesian nontrivial quine transformation $\beta$ (via unit collapse on $\code{false}$) and fails to be free even at the underlying-functor level (via the $(0, 2)$ empty/unit cardinality gap against all free polynomial monads $\texttt{Term Q}$). Complementing the Lean formalization, we classified all natural quines on writer monads via Yoneda and proved why strengthening $\beta$ to a \emph{monad morphism}---as proposed by Brandon Shapiro and explored by Kevin Carlson---rules out every nontrivial finite writer monad by word-length growth. Investigating whether \emph{monad-morphism} quines characterize freeness across arbitrary (possibly infinite, non-linear, or non-Cartesian) polynomial monads remains an appealing open direction in the theory of polynomial monads~\cite{gambino2013polynomial,ahman2016directed,niu2023polynomial}.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{refs}
+}
+
+\end{document}

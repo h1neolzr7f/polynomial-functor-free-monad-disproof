@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+lean/.lake/
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+reports/pdf_preview/
+.env

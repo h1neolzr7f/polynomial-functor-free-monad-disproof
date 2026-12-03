@@ -1,0 +1,80 @@
+{
+  "title": "Formally Verified Non-Free Polynomial Monad with a Nontrivial Quine Transformation",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-03",
+  "creators": [
+    {
+      "name": "litangking",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0004-8721-354X"
+    },
+    {
+      "name": "bian, yv",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-6149-1264"
+    },
+    {
+      "name": "bei, hanhai",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-3372-995X"
+    },
+    {
+      "name": "freeman",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0004-0913-7297"
+    },
+    {
+      "name": "12gg",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0001-2046-7703"
+    },
+    {
+      "name": "SANG, YAN",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0001-8935-8572"
+    },
+    {
+      "name": "JKLORI",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0003-8860-3972"
+    },
+    {
+      "name": "zorda",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0003-7762-847X"
+    },
+    {
+      "name": "Jasm1ne",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-4589-3749"
+    }
+  ],
+  "description": "<p>We present a self-contained, kernel-verified Lean 4 disproof (OMA.disproof refuting OMA.S_mo_441514.main, addressing MathOverflow Question 441514 posed by David Spivak on 2023-02-24) demonstrating that admitting a nontrivial natural section of the free-monad evaluation map (a &ldquo;quine transformation&rdquo;) does not force a polynomial monad on Set to be free. Our explicit counterexample is the Cartesian linear polynomial writer monad M on the signature P(X) = Bool x X (Shape := Bool, Pos _ := Unit) induced by the two-element idempotent monoid (Bool, ||, false).</p><p><strong>Proof Architecture:</strong> The 157-line (4,767-byte) Lean v4.33.1 + Mathlib formalization (6 theorems/lemmas, 4 definitions/abbrevs; zero sorry, zero axiom, zero native_decide) constructs the explicit nontrivial quine beta sending (false, x) to the depth-0 tree Term.leaf x and (true, x) to the depth-1 corolla Term.node true (fun _ =&gt; Term.leaf x), and proves that M is not isomorphic to any free polynomial monad Term Q via a sharp functorial cardinality gap: since P.Obj Empty is empty, any signature Q with P.Obj ~ Term Q must have no nullary shapes, forcing |Term Q Unit| = 1 (when Q.Shape is empty) or Term Q Unit infinite via the injective unary tower tower Q s : Nat -&gt; Term Q Unit (yielding three distinct elements at depths 0, 1, 2 that contradict |P.Obj Unit| = 2 by pigeonhole).</p><p><strong>Independent Verification &amp; Categorical Context:</strong> A standalone pure-stdlib Python verifier independently validates static Lean hygiene, exhaustively verifies all four PolyMonad axioms (2,056 finite-set checks), Cartesian pullback squares for pure, join, and beta (180 pullback squares), quine naturality and sectionhood (314 checks), the non-freeness cardinality dichotomy across all 35 finite signatures with |Shape| &lt;= 3 and arities &lt;= 3, and the full landscape of finite writer monads of orders 1, 2, and 3 (1, 2, and 7 monoids up to isomorphism). We also prove why requiring beta to be a monad morphism---as noted in Brandon Shapiro's and Kevin Carlson's discussion on MathOverflow 441514---eliminates all finite nontrivial writer monads via tree-depth growth, illuminating the sharp boundary between natural-transformation quines and monad-map quines.</p>",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "polynomial functors",
+    "polynomial monads",
+    "free monads",
+    "quine transformation",
+    "Cartesian monads",
+    "W-types",
+    "category theory",
+    "Lean 4",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/h1neolzr7f/polynomial-functor-free-monad-disproof",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://mathoverflow.net/questions/441514",
+      "relation": "references",
+      "scheme": "url"
+    }
+  ],
+  "notes": "Corresponding author: litangking (dinglitangking@gmail.com; GitHub: h1neolzr7f). Original question posed by David Spivak on MathOverflow 441514 (2023-02-24); formalized in Lean 4 as OMA.S_mo_441514.main in lefttosolve2/open-math-agents. Proof SHA-256: 6c197657ea1074500ba713bbc725451d64b54c9a0052ab08103b1f6853561f88."
+}

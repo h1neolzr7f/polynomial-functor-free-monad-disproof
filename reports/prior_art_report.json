@@ -1,0 +1,205 @@
+{
+  "generated_at_utc": "2026-12-03T08:16:14Z",
+  "problem_id": "mo-441514",
+  "lefttosolve_primary_audit": {
+    "upstream_commit_checked": "29f946d4efcaf4e1e9ed52160fa9005c7bcde8b3",
+    "statement_exists_on_main": true,
+    "proof_merged_on_main": false,
+    "competing_pending_prs": {},
+    "pending_as_of": "2026-12-03T08:07:43.421Z"
+  },
+  "mathoverflow_primary_audit": {
+    "question_id": 441514,
+    "title": "Can a non-free monad have non-trivial &quot;quine&quot;?",
+    "author": "David Spivak",
+    "creation_utc": "2023-02-24T02:21:20Z",
+    "is_answered": false,
+    "answer_count": 0,
+    "comment_count": 2,
+    "comment_authors": [
+      "Kevin Carlson",
+      "David Spivak"
+    ],
+    "link": "https://mathoverflow.net/questions/441514/can-a-non-free-monad-have-non-trivial-quine"
+  },
+  "zenodo_records": [
+    {
+      "query": "\"polynomial monad\" \"quine\"",
+      "doi": "10.5281/zenodo.1434808",
+      "title": "Oslo Plaza dataset",
+      "publication_date": "2018-09-25",
+      "creators": [
+        "Vrba, Stian Z.",
+        "Skarseth, Kristian",
+        "Groven, Gunleik"
+      ]
+    },
+    {
+      "query": "\"polynomial monad\" \"quine\"",
+      "doi": "10.5281/zenodo.35564",
+      "title": "quine: QUINE",
+      "publication_date": "2015-12-20",
+      "creators": [
+        "FunctionAnalysis"
+      ]
+    },
+    {
+      "query": "\"polynomial monad\" \"quine\"",
+      "doi": "10.5281/zenodo.35509",
+      "title": "quine: QUINE",
+      "publication_date": "2015-12-18",
+      "creators": [
+        "FunctionAnalysis"
+      ]
+    },
+    {
+      "query": "\"polynomial monad\" \"quine\"",
+      "doi": "10.5281/zenodo.1434828",
+      "title": "Stockholm reconstruction shots with lidar",
+      "publication_date": "2018-09-25",
+      "creators": [
+        "Vrba, Stian Z.",
+        "Groven, Gunleik"
+      ]
+    },
+    {
+      "query": "\"polynomial monad\" \"quine\"",
+      "doi": "10.1001/jama.1894.02421040001001",
+      "title": "VACCINATION.The Address of Section on State Medicine, Illinois State Medical Society, 1894.",
+      "publication_date": "1894-06-23",
+      "creators": [
+        "Quine, W.-M. E."
+      ]
+    },
+    {
+      "query": "\"polynomial monad\" \"quine\"",
+      "doi": "10.1002/jctb.5000400102",
+      "title": "The British scientific class industry",
+      "publication_date": "1921-01-15",
+      "creators": [
+        "Quine, Edward"
+      ]
+    },
+    {
+      "query": "\"polynomial monad\" \"quine\"",
+      "doi": "10.1001/jama.1896.02430730014001c",
+      "title": "Chairman's Address.",
+      "publication_date": "1896-05-23",
+      "creators": [
+        "Quine, W.-M. E."
+      ]
+    },
+    {
+      "query": "\"polynomial monad\" \"quine\"",
+      "doi": "10.1001/jama.1900.24610080004001a",
+      "title": "Treatment of Typhoid Fever in Private Practice.",
+      "publication_date": "1900-02-24",
+      "creators": [
+        "Quine, William E."
+      ]
+    },
+    {
+      "query": "mo-441514",
+      "error": "HTTP Error 500: INTERNAL SERVER ERROR"
+    }
+  ],
+  "arxiv_preprints": [
+    {
+      "query": "id:2312.00990",
+      "id": "http://arxiv.org/abs/2312.00990v2",
+      "title": "Polynomial Functors: A Mathematical Theory of Interaction",
+      "published": "2023-12-02",
+      "authors": [
+        "Nelson Niu",
+        "David I. Spivak"
+      ]
+    }
+  ],
+  "openalex_works": [
+    {
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "crossref_bibtex_verification": [
+    {
+      "doi": "10.1017/S0305004112000394",
+      "status": "VERIFIED",
+      "title": "Polynomial functors and polynomial monads",
+      "container": "Mathematical Proceedings of the Cambridge Philosophical Society",
+      "volume": "154",
+      "issue": "1",
+      "page": "153-192",
+      "year": 2012
+    },
+    {
+      "doi": "10.1093/imrn/rnq068",
+      "status": "VERIFIED",
+      "title": "Polynomial Functors and Trees",
+      "container": "International Mathematics Research Notices",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "year": 2010
+    },
+    {
+      "doi": "10.1016/j.tcs.2005.06.002",
+      "status": "VERIFIED",
+      "title": "Containers: Constructing strictly positive types",
+      "container": "Theoretical Computer Science",
+      "volume": "342",
+      "issue": "1",
+      "page": "3-27",
+      "year": 2005
+    },
+    {
+      "doi": "10.1017/S0004972700006353",
+      "status": "VERIFIED",
+      "title": "A unified treatment of transfinite constructions for free algebras, free monoids, colimits, associated sheaves, and so on",
+      "container": "Bulletin of the Australian Mathematical Society",
+      "volume": "22",
+      "issue": "1",
+      "page": "1-83",
+      "year": 1980
+    },
+    {
+      "doi": "10.1007/978-1-4757-4721-8",
+      "status": "VERIFIED",
+      "title": "Categories for the Working Mathematician",
+      "container": "Graduate Texts in Mathematics",
+      "volume": null,
+      "issue": null,
+      "page": null,
+      "year": 1978
+    },
+    {
+      "doi": "10.4204/EPTCS.207.5",
+      "status": "VERIFIED",
+      "title": "Directed Containers as Categories",
+      "container": "Electronic Proceedings in Theoretical Computer Science",
+      "volume": "207",
+      "issue": null,
+      "page": "89-98",
+      "year": 2016
+    },
+    {
+      "doi": "10.1007/978-3-030-79876-5_37",
+      "status": "VERIFIED",
+      "title": "The Lean 4 Theorem Prover and Programming Language",
+      "container": "Lecture Notes in Computer Science",
+      "volume": null,
+      "issue": null,
+      "page": "625-635",
+      "year": 2021
+    },
+    {
+      "doi": "10.1145/3372885.3373824",
+      "status": "VERIFIED",
+      "title": "The lean mathematical library",
+      "container": "Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs",
+      "volume": null,
+      "issue": null,
+      "page": "367-381",
+      "year": 2020
+    }
+  ]
+}

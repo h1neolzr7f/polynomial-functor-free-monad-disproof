@@ -1,0 +1,123 @@
+{
+  "problem_id": "mo-441514",
+  "polarity": "disproof",
+  "proof_sha256": "6c197657ea1074500ba713bbc725451d64b54c9a0052ab08103b1f6853561f88",
+  "statement_sha256": "2e129691786e0caaba50026b2489248ee8f7ba632810ec733687e9ede5a92b23",
+  "elapsed_seconds": 0.0229,
+  "all_checks_passed": true,
+  "static_hygiene": {
+    "proof_sha256": "6c197657ea1074500ba713bbc725451d64b54c9a0052ab08103b1f6853561f88",
+    "statement_sha256": "2e129691786e0caaba50026b2489248ee8f7ba632810ec733687e9ede5a92b23",
+    "proof_bytes": 4767,
+    "proof_lines": 157,
+    "statement_bytes": 2656,
+    "statement_lines": 63,
+    "forbidden_token_hits": {},
+    "imports_statement_module": true,
+    "exports_exact_oma_disproof": true,
+    "proof_theorem_and_lemma_count": 6,
+    "proof_definition_and_abbrev_count": 4,
+    "proof_theorems_and_lemmas": [
+      "obj_ext",
+      "hasQuine_M",
+      "tower_injective",
+      "not_isFree_M",
+      "disproof_proof",
+      "OMA.disproof"
+    ],
+    "proof_definitions_and_abbrevs": [
+      "P",
+      "M",
+      "beta",
+      "tower"
+    ],
+    "statement_theorem_count": 1,
+    "statement_definition_and_type_count": 10,
+    "statement_theorems": [
+      "main"
+    ],
+    "statement_definitions_and_types": [
+      "Signature",
+      "Signature.Obj",
+      "Signature.map",
+      "Term",
+      "Term.subst",
+      "Term.lift",
+      "PolyMonad",
+      "Term.interpret",
+      "IsFree",
+      "HasQuine"
+    ]
+  },
+  "counterexample_verification": {
+    "monad_laws": {
+      "pure_bind_checks": 262,
+      "bind_pure_checks": 30,
+      "bind_assoc_checks": 1480,
+      "bind_map_checks": 284,
+      "all_passed": true
+    },
+    "quine_verification": {
+      "naturality_checks": 284,
+      "section_checks": 30,
+      "nontrivial_witness_X": "Unit",
+      "nontrivial_witness_v": "⟨false, fun _ => ()⟩",
+      "beta_witness": "Term.leaf () (depth 0)",
+      "lift_witness": "Term.node false (fun _ => Term.leaf ()) (depth 1)",
+      "beta_ne_lift": true
+    },
+    "cartesianity_pullback_checks": {
+      "eta_pullback_squares_verified": 60,
+      "mu_pullback_squares_verified": 60,
+      "beta_pullback_squares_verified": 60,
+      "is_cartesian_polynomial_monad": true,
+      "is_cartesian_quine": true
+    },
+    "monad_map_obstruction": {
+      "beta_preserves_pure": true,
+      "beta_preserves_bind": false,
+      "bind_failure_lhs_depth": 1,
+      "bind_failure_rhs_depth": 2,
+      "trees_depth_le_5": 63,
+      "bool_or_eval_false_count_d5": 6,
+      "bool_or_eval_true_count_d5": 57,
+      "bool_or_natural_sections_d5": 342,
+      "bool_or_nontrivial_quines_d5": 341,
+      "bool_or_monad_map_sections_d5": 0,
+      "z2_xor_eval_false_count_d5": 32,
+      "z2_xor_eval_true_count_d5": 31,
+      "z2_xor_natural_sections_d5": 992,
+      "z2_xor_nontrivial_quines_d5": 991
+    }
+  },
+  "non_freeness_cardinality_gap": {
+    "P_obj_empty_cardinality": 0,
+    "P_obj_unit_cardinality": 2,
+    "signatures_tested_up_to_iso": 35,
+    "empty_shape_signatures_unit_card_1": 1,
+    "nullary_shape_signatures_empty_nonempty": 15,
+    "positive_arity_signatures_infinite_tower": 19,
+    "lean_pigeonhole_tower_witnesses": 3,
+    "forbidden_cardinality_gap_verified": true
+  },
+  "finite_writer_monad_landscape": {
+    "order_1": {
+      "monoids_up_to_iso": 1,
+      "non_free_writer_monads": 0,
+      "with_nontrivial_quine": 1,
+      "with_monad_map_quine": 1
+    },
+    "order_2": {
+      "monoids_up_to_iso": 2,
+      "non_free_writer_monads": 2,
+      "with_nontrivial_quine": 2,
+      "with_monad_map_quine": 0
+    },
+    "order_3": {
+      "monoids_up_to_iso": 7,
+      "non_free_writer_monads": 7,
+      "with_nontrivial_quine": 7,
+      "with_monad_map_quine": 0
+    }
+  }
+}
