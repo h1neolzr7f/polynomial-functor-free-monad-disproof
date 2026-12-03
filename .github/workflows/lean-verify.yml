@@ -1,0 +1,129 @@
+name: Lean 4 Kernel Verification
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+jobs:
+  lean4-kernel-verify:
+    name: Build & Verify Lean 4.33.1 Kernel Proof + Independent Python Replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean toolchain
+        shell: bash
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd lean
+          lean --version
+
+      - name: Fetch Mathlib precompiled cache & build frozen OMA statement
+        shell: bash
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build OMAStatements.S_mo_441514
+
+      - name: Kernel-check proof, exact statement match, and axiom whitelist
+        shell: bash
+        working-directory: lean
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, re, subprocess, sys, time
+
+          PROOF_FILE = "mo-441514.lean"
+          STMT_DECL = "_root_.OMA.S_mo_441514.main"
+          TARGET_DECL = "_root_.OMA.disproof"
+          POLARITY = "disproof"
+          ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+
+          raw = open(PROOF_FILE, "rb").read()
+          sha = hashlib.sha256(raw).hexdigest()
+          src = raw.decode("utf-8")
+
+          cleaned = src
+          prev = None
+          while prev != cleaned:
+              prev = cleaned
+              cleaned = re.sub(r"/-((?!/-).)*?-/", "", cleaned, flags=re.S)
+          cleaned = re.sub(r"--.*", "", cleaned)
+          forbidden = sorted(set(re.findall(
+              r"\b(sorry|admit|axiom|native_decide|unsafe|implemented_by|extern)\b", cleaned
+          )))
+          if forbidden:
+              sys.exit(f"FAIL: forbidden Lean tokens found: {forbidden}")
+
+          if POLARITY == "proof":
+              footer = (
+                  "\n\n-- Independent CI Kernel Type & Axiom Audit\n"
+                  "private def _ci_prop_eq {α : Prop} (_ : α) (_ : α) : Prop := True\n"
+                  f"example : _ci_prop_eq (@{STMT_DECL}) (@{TARGET_DECL}) := trivial\n"
+                  f"#print axioms {TARGET_DECL}\n"
+              )
+          else:
+              footer = (
+                  "\n\n-- Independent CI Kernel Type & Axiom Audit\n"
+                  "private def _ci_prop_neg {α : Prop} (_ : α) (_ : ¬ α) : Prop := True\n"
+                  f"example : _ci_prop_neg (@{STMT_DECL}) (@{TARGET_DECL}) := trivial\n"
+                  f"#print axioms {TARGET_DECL}\n"
+              )
+
+          audit_file = "_ci_kernel_audit.lean"
+          with open(audit_file, "w", encoding="utf-8") as fp:
+              fp.write(src + footer)
+
+          t0 = time.monotonic()
+          try:
+              proc = subprocess.run(
+                  ["lake", "env", "lean", audit_file],
+                  capture_output=True, text=True, check=False,
+              )
+          finally:
+              if os.path.exists(audit_file):
+                  os.remove(audit_file)
+          dt = time.monotonic() - t0
+
+          combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
+          print(combined[-4000:])
+          if proc.returncode != 0:
+              sys.exit(f"FAIL: lake env lean exited with code {proc.returncode}")
+
+          m_none = re.search(r"'[^']+' does not depend on any axioms", combined)
+          m_list = re.search(r"'([^']+)' depends on axioms: \[([^\]]*)\]", combined)
+          if m_none:
+              axioms = []
+          elif m_list:
+              axioms = [a.strip() for a in m_list.group(2).split(",") if a.strip()]
+          else:
+              sys.exit("FAIL: could not locate `#print axioms` output in Lean stdout")
+
+          disallowed = [a for a in axioms if a not in ALLOWED_AXIOMS]
+          if disallowed:
+              sys.exit(f"FAIL: disallowed axioms used: {disallowed}")
+
+          toolchain = open("lean-toolchain").read().strip()
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as fp:
+                  fp.write("## Lean 4 Kernel Verification — PASS\n\n")
+                  fp.write(f"- **Proof file**: `lean/{PROOF_FILE}` (SHA-256: `{sha}`)\n")
+                  fp.write(f"- **Toolchain**: `{toolchain}`\n")
+                  fp.write(f"- **Frozen target**: `{STMT_DECL}` matched by `{TARGET_DECL}` (`{POLARITY}`)\n")
+                  fp.write(f"- **Kernel axioms**: `{axioms}` (strictly within standard axioms)\n")
+                  fp.write(f"- **Forbidden tokens**: `0` (`sorry`/`admit`/`axiom`/`native_decide`/`unsafe`/`extern`)\n")
+                  fp.write(f"- **Lean kernel elapsed**: `{dt:.2f}s`\n")
+          print(f"PASS: Lean 4 kernel verified {TARGET_DECL} in {dt:.2f}s; axioms={axioms}")
+          PY
+
+      - name: Run independent zero-dependency Python verification
+        shell: bash
+        run: |
+          python3 scripts/01_verify_artifact.py lean/mo-441514.lean lean/OMAStatements/S_mo_441514.lean reports/ci_verification_report.json
