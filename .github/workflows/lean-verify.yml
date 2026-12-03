@@ -37,9 +37,10 @@ jobs:
         working-directory: lean
         run: |
           python3 - <<'PY'
-          import hashlib, os, re, subprocess, sys, time
+          import hashlib, os, re, secrets, subprocess, sys, time
 
           PROOF_FILE = "mo-441514.lean"
+          STMT_FILE = "OMAStatements/S_mo_441514.lean"
           STMT_DECL = "_root_.OMA.S_mo_441514.main"
           TARGET_DECL = "_root_.OMA.disproof"
           POLARITY = "disproof"
@@ -47,8 +48,12 @@ jobs:
 
           raw = open(PROOF_FILE, "rb").read()
           sha = hashlib.sha256(raw).hexdigest()
+          stmt_raw = open(STMT_FILE, "rb").read()
+          stmt_sha = hashlib.sha256(stmt_raw).hexdigest()
+          stmt_blob = hashlib.sha1(f"blob {len(stmt_raw)}\0".encode() + stmt_raw).hexdigest()
           src = raw.decode("utf-8")
 
+          # 1. Hardened static hygiene & anti-spoofing scan (comment-stripped)
           cleaned = src
           prev = None
           while prev != cleaned:
@@ -56,25 +61,33 @@ jobs:
               cleaned = re.sub(r"/-((?!/-).)*?-/", "", cleaned, flags=re.S)
           cleaned = re.sub(r"--.*", "", cleaned)
           forbidden = sorted(set(re.findall(
-              r"\b(sorry|admit|axiom|native_decide|unsafe|implemented_by|extern)\b", cleaned
+              r"(?:#eval\b|\b(?:sorry|admit|axiom|native_decide|unsafe|implemented_by|extern|run_cmd|initialize|macro|elab|syntax)\b|IO\.println)",
+              cleaned,
           )))
           if forbidden:
-              sys.exit(f"FAIL: forbidden Lean tokens found: {forbidden}")
+              sys.exit(f"FAIL: forbidden Lean/metaprogramming tokens found: {forbidden}")
 
+          # 2. Construct ephemeral audit wrapper delimited by a runtime cryptographic nonce
+          nonce = secrets.token_hex(8)
+          nonce_decl = f"_ci_nonce_{nonce}"
           if POLARITY == "proof":
-              footer = (
-                  "\n\n-- Independent CI Kernel Type & Axiom Audit\n"
+              check_line = (
                   "private def _ci_prop_eq {α : Prop} (_ : α) (_ : α) : Prop := True\n"
                   f"example : _ci_prop_eq (@{STMT_DECL}) (@{TARGET_DECL}) := trivial\n"
-                  f"#print axioms {TARGET_DECL}\n"
               )
           else:
-              footer = (
-                  "\n\n-- Independent CI Kernel Type & Axiom Audit\n"
+              check_line = (
                   "private def _ci_prop_neg {α : Prop} (_ : α) (_ : ¬ α) : Prop := True\n"
                   f"example : _ci_prop_neg (@{STMT_DECL}) (@{TARGET_DECL}) := trivial\n"
-                  f"#print axioms {TARGET_DECL}\n"
               )
+
+          footer = (
+              "\n\n-- Independent CI Kernel Type, Nonce & Axiom Audit\n"
+              + check_line
+              + f"private def {nonce_decl} : Prop := True\n"
+              + f"#check @{nonce_decl}\n"
+              + f"#print axioms {TARGET_DECL}\n"
+          )
 
           audit_file = "_ci_kernel_audit.lean"
           with open(audit_file, "w", encoding="utf-8") as fp:
@@ -96,14 +109,19 @@ jobs:
           if proc.returncode != 0:
               sys.exit(f"FAIL: lake env lean exited with code {proc.returncode}")
 
-          m_none = re.search(r"'[^']+' does not depend on any axioms", combined)
-          m_list = re.search(r"'([^']+)' depends on axioms: \[([^\]]*)\]", combined)
+          # 3. Parse #print axioms strictly AFTER the runtime nonce marker
+          idx = combined.rfind(nonce_decl)
+          if idx == -1:
+              sys.exit(f"FAIL: runtime audit nonce {nonce_decl} not found in Lean stdout")
+          tail = combined[idx:]
+          m_none = re.search(r"'[^']+' does not depend on any axioms", tail)
+          m_list = re.search(r"'([^']+)' depends on axioms: \[([^\]]*)\]", tail)
           if m_none:
               axioms = []
           elif m_list:
               axioms = [a.strip() for a in m_list.group(2).split(",") if a.strip()]
           else:
-              sys.exit("FAIL: could not locate `#print axioms` output in Lean stdout")
+              sys.exit("FAIL: could not locate `#print axioms` output after runtime nonce")
 
           disallowed = [a for a in axioms if a not in ALLOWED_AXIOMS]
           if disallowed:
@@ -115,12 +133,14 @@ jobs:
               with open(summary, "a", encoding="utf-8") as fp:
                   fp.write("## Lean 4 Kernel Verification — PASS\n\n")
                   fp.write(f"- **Proof file**: `lean/{PROOF_FILE}` (SHA-256: `{sha}`)\n")
+                  fp.write(f"- **Frozen statement**: `lean/{STMT_FILE}` (SHA-256: `{stmt_sha}` · Git blob SHA-1: `{stmt_blob}`)\n")
                   fp.write(f"- **Toolchain**: `{toolchain}`\n")
                   fp.write(f"- **Frozen target**: `{STMT_DECL}` matched by `{TARGET_DECL}` (`{POLARITY}`)\n")
+                  fp.write(f"- **Runtime audit nonce**: `{nonce_decl}`\n")
                   fp.write(f"- **Kernel axioms**: `{axioms}` (strictly within standard axioms)\n")
-                  fp.write(f"- **Forbidden tokens**: `0` (`sorry`/`admit`/`axiom`/`native_decide`/`unsafe`/`extern`)\n")
+                  fp.write("- **Forbidden/metaprogramming tokens**: `0` (`sorry`/`admit`/`axiom`/`native_decide`/`unsafe`/`extern`/`#eval`/`macro`/`elab`/`syntax`/`run_cmd`/`initialize`/`IO.println`)\n")
                   fp.write(f"- **Lean kernel elapsed**: `{dt:.2f}s`\n")
-          print(f"PASS: Lean 4 kernel verified {TARGET_DECL} in {dt:.2f}s; axioms={axioms}")
+          print(f"PASS: Lean 4 kernel verified {TARGET_DECL} (nonce={nonce}) in {dt:.2f}s; axioms={axioms}")
           PY
 
       - name: Run independent zero-dependency Python verification
